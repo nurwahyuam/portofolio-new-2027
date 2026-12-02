@@ -1,0 +1,50 @@
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { api } from '../services/api'
+import { useApi } from '../hooks/useApi'
+import Navbar, { type NavItem } from '../components/Navbar'
+import Footer from '../components/Footer'
+import { ErrorState, Loading } from '../components/State'
+import Hero from '../sections/Hero'
+import About from '../sections/About'
+import Projects from '../sections/Projects'
+import Skills from '../sections/Skills'
+import Experience from '../sections/Experience'
+import Contact from '../sections/Contact'
+
+export default function Home() {
+  const { data, error, loading, retry } = useApi(() => Promise.all([api.profile(), api.projects(), api.skills(), api.experiences()]))
+  const { hash, key } = useLocation()
+
+  useEffect(() => {
+    if (data && hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [data, hash, key])
+
+  if (loading) return <><Navbar /><Loading /></>
+  if (error || !data) return <><Navbar /><ErrorState message={error ?? 'No data'} onRetry={retry} /></>
+
+  const [profile, projects, skills, experiences] = data
+  const hasAbout = !!(profile.about || profile.summary || profile.educationInstitution)
+  const nav: NavItem[] = [
+    hasAbout && { id: 'about', label: 'About' },
+    projects.length > 0 && { id: 'projects', label: 'Projects' },
+    skills.length > 0 && { id: 'skills', label: 'Skills' },
+    experiences.length > 0 && { id: 'experience', label: 'Experience' },
+    { id: 'contact', label: 'Contact' },
+  ].filter(Boolean) as NavItem[]
+
+  return (
+    <>
+      <Navbar items={nav} />
+      <main>
+        <Hero p={profile} />
+        {hasAbout && <About p={profile} />}
+        {projects.length > 0 && <Projects projects={projects} />}
+        {skills.length > 0 && <Skills skills={skills} />}
+        {experiences.length > 0 && <Experience items={experiences} />}
+        <Contact p={profile} />
+      </main>
+      <Footer name={profile.fullName} />
+    </>
+  )
+}

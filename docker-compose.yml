@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: portfolio, POSTGRES_PASSWORD: portfolio, POSTGRES_DB: portfolio }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U portfolio"], interval: 3s, retries: 10 }
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://portfolio:portfolio@db:5432/portfolio?sslmode=disable
+      ALLOWED_ORIGIN: http://localhost:5173
+      GIN_MODE: release
+    ports: ["8080:8080"]
+    depends_on: { db: { condition: service_healthy } }
+volumes: { pgdata: {} }

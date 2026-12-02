@@ -1,0 +1,25 @@
+import { Link, Route, Routes } from 'react-router-dom'
+import Home from './pages/Home'
+import ProjectDetail from './pages/ProjectDetail'
+import Navbar from './components/Navbar'
+
+function NotFound() {
+  return (
+    <>
+      <Navbar />
+      <main className="grid min-h-screen place-items-center text-center">
+        <div><p className="font-display text-6xl font-extrabold">404</p><Link to="/" className="mt-4 inline-block text-sm text-muted hover:text-fg">Back to home</Link></div>
+      </main>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/projects/:slug" element={<ProjectDetail />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  )
+}

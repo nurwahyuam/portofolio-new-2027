@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS profiles (
+  id SERIAL PRIMARY KEY, full_name TEXT NOT NULL, headline TEXT NOT NULL DEFAULT '',
+  summary TEXT NOT NULL DEFAULT '', about TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '',
+  avatar_url TEXT NOT NULL DEFAULT '', education_degree TEXT NOT NULL DEFAULT '',
+  education_institution TEXT NOT NULL DEFAULT '', education_gpa TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS social_links (
+  id SERIAL PRIMARY KEY, platform TEXT NOT NULL, url TEXT NOT NULL, sort_order INT NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS technologies (id SERIAL PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS projects (
+  id SERIAL PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, category TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '', details TEXT NOT NULL DEFAULT '', thumbnail_url TEXT NOT NULL DEFAULT '',
+  github_url TEXT NOT NULL DEFAULT '', live_url TEXT NOT NULL DEFAULT '', sort_order INT NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS project_technologies (
+  project_id INT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  technology_id INT NOT NULL REFERENCES technologies(id) ON DELETE CASCADE,
+  PRIMARY KEY (project_id, technology_id));
+CREATE TABLE IF NOT EXISTS skills (
+  id SERIAL PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, sort_order INT NOT NULL DEFAULT 0,
+  UNIQUE (category, name));
+CREATE TABLE IF NOT EXISTS experiences (
+  id SERIAL PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, organization TEXT NOT NULL DEFAULT '',
+  period TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', sort_order INT NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, message TEXT NOT NULL,
+  ip TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
