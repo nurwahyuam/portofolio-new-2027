@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 	"sort"
+	"strings"
 
 	"portfolio/backend/internal/config"
 	"portfolio/backend/internal/handler"
@@ -13,13 +14,13 @@ import (
 	"portfolio/backend/internal/service"
 	"portfolio/backend/migrations"
 
-	"gorm.io/driver/postgres"
+	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 )
 
 func main() {
 	cfg := config.Load()
-	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL), &gorm.Config{})
+	db, err := gorm.Open(mysql.Open(cfg.DatabaseURL), &gorm.Config{})
 	if err != nil {
 		slog.Error("db connect", "err", err)
 		os.Exit(1)
@@ -43,8 +44,13 @@ func migrate(db *gorm.DB) error {
 	sort.Strings(files)
 	for _, f := range files {
 		b, _ := migrations.FS.ReadFile(f)
-		if err := db.Exec(string(b)).Error; err != nil {
-			return err
+		for _, stmt := range strings.Split(string(b), ";") {
+			if strings.TrimSpace(stmt) == "" {
+				continue
+			}
+			if err := db.Exec(stmt).Error; err != nil {
+				return err
+			}
 		}
 	}
 	return nil
