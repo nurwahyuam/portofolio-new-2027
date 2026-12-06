@@ -29,8 +29,8 @@ func main() {
 		slog.Error("migrate", "err", err)
 		os.Exit(1)
 	}
-	h := handler.New(service.New(repository.New(db)))
-	if err := routes.New(cfg, h).Run(":" + cfg.Port); err != nil {
+	svc := service.New(repository.New(db))
+	if err := routes.New(cfg, handler.New(svc), handler.NewAdmin(svc, cfg)).Run(":" + cfg.Port); err != nil {
 		slog.Error("server", "err", err)
 		os.Exit(1)
 	}
