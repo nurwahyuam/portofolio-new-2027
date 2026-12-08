@@ -2,6 +2,8 @@ import { Link, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import ProjectDetail from './pages/ProjectDetail'
 import Navbar from './components/Navbar'
+import Admin from './pages/Admin'
+import AdminLogin from './pages/AdminLogin'
 
 function NotFound() {
   return (
@@ -19,6 +21,8 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/projects/:slug" element={<ProjectDetail />} />
+      <Route path="/admin" element={<Admin />} />
+      <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )
