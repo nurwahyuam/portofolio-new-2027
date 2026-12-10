@@ -23,6 +23,7 @@ func New(cfg config.Config, h *handler.Handler, a *handler.Admin) *gin.Engine {
 	v1.GET("/projects/:slug", h.Project)
 	v1.GET("/skills", h.Skills)
 	v1.GET("/experiences", h.Experiences)
+	v1.GET("/github", middleware.RateLimit(2, 10), h.GitHub)
 	v1.POST("/contact", middleware.RateLimit(0.1, 3), h.Contact) // ~1 per 10s, burst 3
 
 	if cfg.AdminPassword != "" && len(cfg.JWTSecret) >= 32 {
