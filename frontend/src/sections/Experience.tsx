@@ -8,7 +8,7 @@ export default function Experience({ items }: { items: Exp[] }) {
       <ol className="border-l border-line">
         {items.map((e, i) => (
           <Reveal key={`${e.title}-${i}`} className="relative pb-10 pl-8 last:pb-0">
-            <span className="absolute -left-[5px] top-2 size-2.5 rounded-full bg-accent" />
+            <span className="absolute -left-1.25 top-2 size-2.5 rounded-full bg-accent" />
             <p className="font-mono text-xs uppercase tracking-wider text-muted">{[e.kind, e.period].filter(Boolean).join(' · ')}</p>
             <h3 className="mt-1 font-display text-xl font-bold">{e.title}</h3>
             {e.organization && <p className="text-muted">{e.organization}</p>}

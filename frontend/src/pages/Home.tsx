@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { api } from '../services/api'
+import { fetchGitHub } from '../services/github'
 import { useApi } from '../hooks/useApi'
 import Navbar, { type NavItem } from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -10,10 +11,12 @@ import About from '../sections/About'
 import Projects from '../sections/Projects'
 import Skills from '../sections/Skills'
 import Experience from '../sections/Experience'
+import GitHubActivity from '../sections/GitHubActivity'
 import Contact from '../sections/Contact'
 
 export default function Home() {
   const { data, error, loading, retry } = useApi(() => Promise.all([api.profile(), api.projects(), api.skills(), api.experiences()]))
+  const gh = useApi(() => fetchGitHub().catch(() => null))
   const { hash, key } = useLocation()
 
   useEffect(() => {
@@ -30,6 +33,7 @@ export default function Home() {
     projects.length > 0 && { id: 'projects', label: 'Projects' },
     skills.length > 0 && { id: 'skills', label: 'Skills' },
     experiences.length > 0 && { id: 'experience', label: 'Experience' },
+    gh.data && { id: 'github', label: 'GitHub' },
     { id: 'contact', label: 'Contact' },
   ].filter(Boolean) as NavItem[]
 
@@ -42,6 +46,7 @@ export default function Home() {
         {projects.length > 0 && <Projects projects={projects} />}
         {skills.length > 0 && <Skills skills={skills} />}
         {experiences.length > 0 && <Experience items={experiences} />}
+        {gh.data && <GitHubActivity data={gh.data} />}
         <Contact p={profile} />
       </main>
       <Footer name={profile.fullName} />
