@@ -49,7 +49,7 @@ export default function Contact({ p }: { p: Profile }) {
   )
 
   return (
-    <Section id="contact" index="05" title="Contact">
+    <Section id="contact" index="06" title="Contact">
       <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
         <Reveal>
           <p className="text-muted">Have a project or opportunity in mind? Send a message.</p>
@@ -64,7 +64,7 @@ export default function Contact({ p }: { p: Profile }) {
             {field('email', 'Email', 'email')}
             {field('message', 'Message')}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website}
-              onChange={(e) => setF({ ...f, website: e.target.value })} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
+              onChange={(e) => setF({ ...f, website: e.target.value })} className="absolute left-[-9999px] h-0 w-0 opacity-0" />
             <button type="submit" disabled={status === 'sending'} className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-black transition-transform hover:-translate-y-0.5 disabled:opacity-60">
               {status === 'sending' ? <LoaderCircle size={16} className="animate-spin" /> : <Send size={16} />}
               {status === 'sending' ? 'Sending…' : 'Send message'}
