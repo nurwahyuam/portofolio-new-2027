@@ -49,7 +49,7 @@ export default function Contact({ p }: { p: Profile }) {
   )
 
   return (
-    <Section id="contact" index="06" title="Contact">
+    <Section id="contact" index="07" title="Contact">
       <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
         <Reveal>
           <p className="text-muted">Have a project or opportunity in mind? Send a message.</p>

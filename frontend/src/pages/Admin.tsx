@@ -6,8 +6,8 @@ import { useApi } from '../hooks/useApi'
 import FormCard, { type Field, type Row } from '../components/FormCard'
 import { ErrorState, Loading } from '../components/State'
 
-const TABS = ['Profil', 'Sosial Media', 'Proyek', 'Skill', 'Pengalaman', 'Pesan'] as const
-const f = (key: string, label: string, kind?: Field['kind'], hint?: string): Field => ({ key, label, kind, hint })
+const TABS = ['Profil', 'Sosial Media', 'Proyek', 'Skill', 'Pengalaman', 'Blog', 'Pesan'] as const
+const f = (key: string, label: string, kind?: Field['kind'], hint?: string, rows?: number): Field => ({ key, label, kind, hint, rows })
 
 const PROFILE = [f('fullName', 'Nama lengkap'), f('headline', 'Headline'), f('summary', 'Ringkasan (maks 500)', 'area'), f('about', 'Tentang saya (maks 2000)', 'area'),
   f('email', 'Email'), f('avatarUrl', 'Foto profil', undefined, 'URL https://… atau /images/foto.jpg'), f('educationDegree', 'Gelar'),
@@ -20,6 +20,11 @@ const PROJECT = [f('title', 'Judul'), f('slug', 'Slug', undefined, 'huruf kecil,
 const SKILL = [f('category', 'Kategori'), f('name', 'Nama skill'), f('sortOrder', 'Urutan', 'number')]
 const EXP = [f('kind', 'Jenis', undefined, 'Internship / Freelance / Organisasi'), f('title', 'Posisi / judul'), f('organization', 'Organisasi'),
   f('period', 'Periode'), f('description', 'Deskripsi (maks 1000)', 'area'), f('sortOrder', 'Urutan', 'number')]
+
+const POST = [f('title', 'Judul'), f('slug', 'Slug', undefined, 'huruf kecil, angka, tanda hubung'), f('excerpt', 'Ringkasan (maks 400)', 'area'),
+  f('content', 'Isi artikel (Markdown)', 'area', 'Mendukung Markdown: # judul, **tebal**, `kode`, blok kode ```, tabel, daftar, link, gambar', 18),
+  f('coverUrl', 'Gambar cover', undefined, 'https://… atau /images/cover.png'), f('tags', 'Tag', 'tags', 'pisahkan dengan koma: Golang, React'),
+  f('published', 'Terbitkan', 'bool', 'Hilangkan centang untuk menyimpan sebagai draft')]
 
 function Collection({ path, items, fields, title, reload }: { path: string; items: Row[]; fields: Field[]; title: (r: Row) => string; reload: () => void }) {
   const save = (id?: unknown) => async (b: Row) => { await call(id ? 'PUT' : 'POST', id ? `/${path}/${id}` : `/${path}`, b); reload() }
@@ -39,7 +44,7 @@ export default function Admin() {
   const nav = useNavigate()
   const [tab, setTab] = useState<(typeof TABS)[number]>('Profil')
   const { data, error, loading, retry } = useApi(() => Promise.all([
-    api.profile(), api.projects(), api.skills(), api.experiences(), call<Row[]>('GET', '/messages'),
+    api.profile(), api.projects(), api.skills(), api.experiences(), call<Row[]>('GET', '/messages'), call<Row[]>('GET', '/posts'),
   ]))
 
   useEffect(() => {
@@ -66,7 +71,7 @@ export default function Admin() {
       {loading && <Loading />}
       {error && <ErrorState message={error} onRetry={retry} />}
       {data && (() => {
-        const [profile, projects, skills, experiences, messages] = data
+        const [profile, projects, skills, experiences, messages, posts] = data
         return (
           <>
             {tab === 'Profil' && <FormCard heading="Profil" fields={PROFILE} initial={profile as unknown as Row} onSave={async (b) => { await call('PUT', '/profile', b); retry() }} />}
@@ -74,6 +79,7 @@ export default function Admin() {
             {tab === 'Proyek' && <Collection path="projects" items={asRows(projects)} fields={PROJECT} title={(r) => String(r.title)} reload={retry} />}
             {tab === 'Skill' && <Collection path="skills" items={asRows(skills)} fields={SKILL} title={(r) => `${r.category} — ${r.name}`} reload={retry} />}
             {tab === 'Pengalaman' && <Collection path="experiences" items={asRows(experiences)} fields={EXP} title={(r) => String(r.title)} reload={retry} />}
+            {tab === 'Blog' && <Collection path="posts" items={posts} fields={POST} title={(r) => `${r.published ? '' : '[Draft] '}${r.title}`} reload={retry} />}
             {tab === 'Pesan' && (
               <div className="space-y-4">
                 {messages.length === 0 && <p className="text-sm text-muted">Belum ada pesan.</p>}
