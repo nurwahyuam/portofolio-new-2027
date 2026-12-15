@@ -230,6 +230,7 @@ func (a *Admin) Register(v1 *gin.RouterGroup) {
 	crud(a, p, "/experiences", &model.Experience{}, buildExp)
 	p.GET("/messages", func(c *gin.Context) { v, err := a.svc.Messages(); reply(c, v, err) })
 	remove(a, p, "/messages", &model.ContactMessage{})
+	a.registerPosts(p)
 }
 
 func (a *Admin) login(c *gin.Context) {

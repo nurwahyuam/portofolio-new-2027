@@ -46,7 +46,7 @@ func (r *Repository) Replace(v any, id uint) error {
 				return err
 			}
 		}
-		if err := tx.Model(v).Where("id = ?", id).Select("*").Omit("id", "Technologies").Updates(v).Error; err != nil {
+		if err := tx.Model(v).Where("id = ?", id).Select("*").Omit("id", "Technologies", "CreatedAt").Updates(v).Error; err != nil {
 			return err
 		}
 		if isProject {
