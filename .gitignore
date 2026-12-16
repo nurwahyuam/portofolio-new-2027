@@ -1,10 +1,18 @@
+# dependencies and build output
 node_modules/
 dist/
-migrations/
-config/
+backend/bin/
+backend/.deps
+
+# secrets: never commit
 .env
-migrations/
-config/
-.env.example
-package-lock.json
-go.mod
+.env.*
+!.env.example
+
+# logs and OS/editor files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
