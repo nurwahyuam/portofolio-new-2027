@@ -1,4 +1,6 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { trackView } from './services/track'
 import Home from './pages/Home'
 import ProjectDetail from './pages/ProjectDetail'
 import Navbar from './components/Navbar'
@@ -18,8 +20,16 @@ function NotFound() {
   )
 }
 
+function Tracker() {
+  const { pathname } = useLocation()
+  useEffect(() => { trackView(pathname) }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
+    <>
+    <Tracker />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/projects/:slug" element={<ProjectDetail />} />
@@ -29,5 +39,6 @@ export default function App() {
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </>
   )
 }

@@ -5,8 +5,9 @@ import { call, logout, token } from '../services/admin'
 import { useApi } from '../hooks/useApi'
 import FormCard, { type Field, type Row } from '../components/FormCard'
 import { ErrorState, Loading } from '../components/State'
+import StatsPanel from '../components/StatsPanel'
 
-const TABS = ['Profil', 'Sosial Media', 'Proyek', 'Skill', 'Pengalaman', 'Blog', 'Pesan'] as const
+const TABS = ['Statistik', 'Profil', 'Sosial Media', 'Proyek', 'Skill', 'Pengalaman', 'Blog', 'Pesan'] as const
 const f = (key: string, label: string, kind?: Field['kind'], hint?: string, rows?: number): Field => ({ key, label, kind, hint, rows })
 
 const PROFILE = [f('fullName', 'Nama lengkap'), f('headline', 'Headline'), f('summary', 'Ringkasan (maks 500)', 'area'), f('about', 'Tentang saya (maks 2000)', 'area'),
@@ -42,7 +43,7 @@ function Collection({ path, items, fields, title, reload }: { path: string; item
 
 export default function Admin() {
   const nav = useNavigate()
-  const [tab, setTab] = useState<(typeof TABS)[number]>('Profil')
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Statistik')
   const { data, error, loading, retry } = useApi(() => Promise.all([
     api.profile(), api.projects(), api.skills(), api.experiences(), call<Row[]>('GET', '/messages'), call<Row[]>('GET', '/posts'),
   ]))
@@ -74,6 +75,7 @@ export default function Admin() {
         const [profile, projects, skills, experiences, messages, posts] = data
         return (
           <>
+            {tab === 'Statistik' && <StatsPanel />}
             {tab === 'Profil' && <FormCard heading="Profil" fields={PROFILE} initial={profile as unknown as Row} onSave={async (b) => { await call('PUT', '/profile', b); retry() }} />}
             {tab === 'Sosial Media' && <Collection path="social-links" items={asRows(profile.socialLinks)} fields={SOCIAL} title={(r) => String(r.platform)} reload={retry} />}
             {tab === 'Proyek' && <Collection path="projects" items={asRows(projects)} fields={PROJECT} title={(r) => String(r.title)} reload={retry} />}
