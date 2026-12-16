@@ -8,6 +8,13 @@ Website portfolio full-stack dengan frontend dan backend terpisah, lengkap denga
 | Backend | Go, Gin, GORM, REST API, JWT (khusus admin) |
 | Database | MySQL / MariaDB (XAMPP) |
 
+## Fitur
+
+- **Portfolio publik:** Hero, About, Projects (Bento Grid), Skills, Experience, grafik kontribusi GitHub, Blog, dan Contact, dengan tema dark dan light.
+- **Blog developer:** artikel Markdown dengan tag, status draft/terbit, dan blok kode.
+- **Halaman admin:** kelola seluruh konten, blog, dan pesan masuk (login JWT).
+- **Statistik pengunjung:** tanpa cookie dan tanpa menyimpan IP, dilihat di halaman admin.
+
 ## Prasyarat
 
 - [Go](https://go.dev/dl/) 1.23 atau lebih baru
@@ -18,26 +25,31 @@ Website portfolio full-stack dengan frontend dan backend terpisah, lengkap denga
 
 ```
 portfolio/
+├── .github/
+│   ├── workflows/               # CI: ci-backend.yml, ci-frontend.yml
+│   ├── ISSUE_TEMPLATE/          # template laporan bug dan usulan fitur
+│   ├── dependabot.yml           # pembaruan dependensi otomatis
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── backend/
 │   ├── cmd/api/main.go          # entry point, koneksi DB, menjalankan migrasi
 │   ├── internal/
 │   │   ├── config/              # konfigurasi dari environment variable dan file .env
-│   │   ├── handler/             # handler publik (handler.go) dan admin (admin.go)
+│   │   ├── handler/             # handler publik dan admin
 │   │   ├── service/             # logika bisnis
 │   │   ├── repository/          # akses database (GORM)
 │   │   ├── model/               # entity dan bentuk JSON
-│   │   ├── middleware/          # CORS, security headers, rate limit, autentikasi JWT
+│   │   ├── middleware/          # CORS, security headers, rate limit, JWT
 │   │   └── routes/              # definisi endpoint
-│   ├── migrations/              # skema dan data awal (SQL)
+│   ├── migrations/              # skema dan data awal (001_init ... 004_stats)
 │   └── .env.example
 ├── frontend/
-│   └── src/
-│       ├── components/          # Navbar, Footer, ProjectCard, FormCard, dll.
-│       ├── sections/            # Hero, About, Projects, Skills, Experience, Contact
-│       ├── pages/               # Home, ProjectDetail, Admin, AdminLogin
-│       ├── hooks/               # useApi, useTheme
-│       ├── services/            # api.ts (publik), admin.ts (admin)
-│       └── types/
+│   ├── public/                  # aset statis (misalnya images/)
+│   └── src/                     # components, sections, pages, hooks, services, types
+├── docs/
+│   └── architecture.md          # arsitektur dan keputusan desain
+├── Makefile                     # perintah pengembangan (make help)
+├── CONTRIBUTING.md
+├── SECURITY.md
 └── README.md
 ```
 
@@ -102,6 +114,7 @@ Buka `http://localhost:5173`.
 | `ADMIN_USERNAME` | `admin` | Username login admin |
 | `ADMIN_PASSWORD` | kosong | Password admin. Panel admin nonaktif jika kosong |
 | `JWT_SECRET` | kosong | Kunci penandatangan token, minimal 32 karakter. Panel admin nonaktif jika kosong atau kurang |
+| `GITHUB_USERNAME` | otomatis | Opsional. Bawaannya diambil dari sosial media "GitHub" di admin |
 
 Jika MySQL Anda memakai password, ubah `DATABASE_URL` menjadi `root:PASSWORD@tcp(127.0.0.1:3306)/portfolio?charset=utf8mb4&parseTime=True&loc=Local`.
 
@@ -121,6 +134,8 @@ Yang bisa dikelola:
 
 - **Profil:** nama, headline, ringkasan, about, email, foto, pendidikan dan IPK.
 - **Sosial Media, Proyek, Skill, Pengalaman:** tambah, ubah, dan hapus. Teknologi proyek ditulis dipisah koma. Kolom Urutan menentukan posisi tampil (angka kecil tampil lebih dulu).
+- **Blog:** tulis artikel dalam Markdown, atur tag, cover, dan status draft atau terbit.
+- **Statistik:** tampilan halaman, pengunjung unik, halaman terpopuler, sumber kunjungan, dan perangkat.
 - **Pesan:** membaca dan menghapus pesan dari contact form.
 
 Catatan penggunaan:
@@ -144,6 +159,10 @@ Semua respons sukses berbentuk `{"data": ...}`. Respons gagal berbentuk `{"error
 | GET | `/api/v1/projects/:slug` | Detail satu proyek |
 | GET | `/api/v1/skills` | Daftar skill |
 | GET | `/api/v1/experiences` | Daftar pengalaman |
+| GET | `/api/v1/posts` | Daftar artikel yang terbit |
+| GET | `/api/v1/posts/:slug` | Detail satu artikel |
+| GET | `/api/v1/github` | Data grafik kontribusi GitHub (cache 30 menit) |
+| POST | `/api/v1/track` | Mencatat satu tampilan halaman (dipanggil otomatis oleh frontend) |
 | POST | `/api/v1/contact` | Kirim pesan dari contact form |
 
 Aturan contact form: nama 2-100 karakter, email valid, pesan 10-2000 karakter. Status: `201` berhasil, `422` input tidak valid, `429` terlalu banyak permintaan (batas sekitar 1 per 10 detik per IP). Field `website` adalah honeypot anti-spam dan harus dikosongkan.
@@ -160,6 +179,8 @@ Aturan contact form: nama 2-100 karakter, email valid, pesan 10-2000 karakter. S
 | POST, PUT, DELETE | `/api/v1/admin/skills[/:id]` | Kelola skill |
 | POST, PUT, DELETE | `/api/v1/admin/experiences[/:id]` | Kelola pengalaman |
 | GET, DELETE | `/api/v1/admin/messages[/:id]` | Lihat dan hapus pesan |
+| GET, POST, PUT, DELETE | `/api/v1/admin/posts[/:id]` | Kelola artikel blog (termasuk draft) |
+| GET | `/api/v1/admin/stats?days=7\|30\|90` | Statistik pengunjung |
 
 Contoh cek cepat:
 
@@ -175,6 +196,35 @@ curl localhost:8080/api/v1/projects
 | `npm run dev` | Server pengembangan (port 5173) |
 | `npm run build` | Type-check lalu build produksi ke `dist/` |
 | `npm run preview` | Pratinjau hasil build |
+
+## Perintah Pengembangan (Makefile)
+
+Jalankan dari folder utama. Di Windows, pasang `make` terlebih dahulu (misalnya `choco install make` atau `scoop install make`) dan jalankan dari Git Bash. Tanpa `make`, perintah manualnya ada di bagian instalasi di atas.
+
+| Perintah | Fungsi |
+|---|---|
+| `make help` | Daftar semua perintah |
+| `make setup` | Buat `backend/.env`, lalu jalankan `make deps` dan `make install` |
+| `make deps` | `go mod tidy` untuk backend. Sekali jalan: berikutnya dilewati kecuali `go.mod` berubah (paksa: `make -B deps`) |
+| `make install` | `npm install` untuk frontend. Sekali jalan: dilewati kecuali `package.json` berubah (paksa: `make -B install`) |
+| `make run` | Jalankan backend (`:8080`) dan frontend (`:5173`) bersamaan. Ctrl+C untuk berhenti. Otomatis menyiapkan `.env`, `deps`, dan `install` jika belum |
+| `make run-backend` / `make run-frontend` | Jalankan salah satunya saja |
+| `make build` | Build backend (`backend/bin/`) dan frontend (`frontend/dist/`) |
+| `make fmt` | Format kode Go |
+| `make check` | Format, vet, test, dan build, sama seperti CI |
+| `make clean` | Hapus hasil build |
+
+Jika setelah Ctrl+C port 8080 masih terpakai (kadang terjadi di Windows), tutup proses `api` yang tertinggal lewat Task Manager.
+
+## CI/CD
+
+Workflow GitHub Actions ada di `.github/workflows/`:
+
+- **Backend CI:** `gofmt`, `go vet`, build, dan test pada setiap push dan pull request yang menyentuh `backend/`.
+- **Frontend CI:** `npm ci`, type-check, dan build pada perubahan di `frontend/`.
+- **Dependabot:** pembaruan dependensi Go, npm, dan GitHub Actions secara berkala.
+
+Agar CI berjalan, commit juga `backend/go.mod`, `backend/go.sum`, dan `frontend/package-lock.json`. Jalankan `make fmt` sebelum push pertama agar pemeriksaan format lulus. Dokumentasi arsitektur ada di [`docs/architecture.md`](docs/architecture.md) dan panduan kontribusi di [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Pemecahan Masalah
 
@@ -205,4 +255,4 @@ curl localhost:8080/api/v1/projects
 
 - Migrasi di `backend/migrations/*.sql` bersifat idempotent dan berjalan otomatis saat backend start.
 - Data awal hanya berisi fakta dari brief (nama, pendidikan, 6 judul proyek). Sisanya diisi lewat halaman admin atau phpMyAdmin.
-- `docker-compose.yml` masih mengarah ke PostgreSQL dan tidak lagi dipakai. Hapus saja jika Anda tidak memakai Docker.
+- Lisensi belum ditentukan. Tambahkan file `LICENSE` sesuai pilihan Anda jika repositori dibuat publik.
