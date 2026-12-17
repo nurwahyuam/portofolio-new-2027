@@ -2,6 +2,7 @@
 import { createElement } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { assetUrl } from '../services/assets'
 
 const el = (tag: string, cls: string) => ({ node: _n, ...p }: any) => createElement(tag, { ...p, className: cls })
 const h2 = 'mt-12 font-display text-3xl font-extrabold tracking-tight'
@@ -21,7 +22,7 @@ export default function Markdown({ children }: { children: string }) {
       strong: el('strong', 'font-semibold text-fg'),
       pre: el('pre', 'mt-6 overflow-x-auto rounded-2xl border border-line bg-card p-5 text-sm leading-6 [&_code]:bg-transparent [&_code]:p-0'),
       code: ({ node: _n, className, ...p }: any) => <code {...p} className={`${className ?? ''} rounded bg-card px-1.5 py-0.5 font-mono text-[0.9em]`} />,
-      img: ({ node: _n, ...p }: any) => <img {...p} loading="lazy" className="mt-6 max-w-full rounded-2xl border border-line" />,
+      img: ({ node: _n, src, ...p }: any) => <img {...p} src={assetUrl(src)} loading="lazy" className="mt-6 max-w-full rounded-2xl border border-line" />,
       a: ({ node: _n, href, children: c, ...p }: any) => (
         <a {...p} href={href} {...(/^https?:/.test(href ?? '') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="underline decoration-ink underline-offset-4 hover:text-ink">{c}</a>
       ),

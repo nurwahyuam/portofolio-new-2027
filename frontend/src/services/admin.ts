@@ -28,3 +28,19 @@ export async function login(username: string, password: string) {
   const r = await call<{ token: string }>('POST', '/login', { username, password }, false)
   setToken(r.token)
 }
+
+export async function uploadImage(file: File): Promise<string> {
+  const fd = new FormData()
+  fd.append('file', file)
+  const t = token()
+  let res: Response
+  try {
+    res = await fetch(BASE + '/uploads', { method: 'POST', headers: t ? { Authorization: `Bearer ${t}` } : {}, body: fd })
+  } catch {
+    throw new Error('Tidak dapat terhubung ke server. Pastikan backend berjalan.')
+  }
+  if (res.status === 401) { setToken(null); window.location.assign('/admin/login') }
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.error ?? `Unggah gagal (${res.status})`)
+  return json.data.url as string
+}

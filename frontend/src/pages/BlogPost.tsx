@@ -6,6 +6,7 @@ import { useApi } from '../hooks/useApi'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Markdown from '../components/Markdown'
+import { assetUrl } from '../services/assets'
 import { ErrorState, Loading } from '../components/State'
 
 export default function BlogPost() {
@@ -39,7 +40,7 @@ export default function BlogPost() {
             <p className="font-mono text-xs text-muted">{fmtDate(p.createdAt)} · {minutes} min read</p>
             <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">{p.title}</h1>
             {p.tags.length > 0 && <ul className="mt-5 flex flex-wrap gap-2">{p.tags.map((t) => <li key={t} className="rounded-full border border-line px-3 py-1 text-xs text-muted">{t}</li>)}</ul>}
-            {p.coverUrl && <img src={p.coverUrl} alt="" className="mt-8 w-full rounded-3xl border border-line object-cover" />}
+            {p.coverUrl && <img src={assetUrl(p.coverUrl)} alt="" className="mt-8 w-full rounded-3xl border border-line object-cover" />}
             <div className="mt-6"><Markdown>{p.content ?? ''}</Markdown></div>
           </article>
         )}

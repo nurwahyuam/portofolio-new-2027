@@ -23,8 +23,8 @@ const EXP = [f('kind', 'Jenis', undefined, 'Internship / Freelance / Organisasi'
   f('period', 'Periode'), f('description', 'Deskripsi (maks 1000)', 'area'), f('sortOrder', 'Urutan', 'number')]
 
 const POST = [f('title', 'Judul'), f('slug', 'Slug', undefined, 'huruf kecil, angka, tanda hubung'), f('excerpt', 'Ringkasan (maks 400)', 'area'),
-  f('content', 'Isi artikel (Markdown)', 'area', 'Mendukung Markdown: # judul, **tebal**, `kode`, blok kode ```, tabel, daftar, link, gambar', 18),
-  f('coverUrl', 'Gambar cover', undefined, 'https://… atau /images/cover.png'), f('tags', 'Tag', 'tags', 'pisahkan dengan koma: Golang, React'),
+  f('content', 'Isi artikel (Markdown)', 'markdown', 'Mendukung Markdown. Klik "Sisipkan gambar" untuk menambah gambar di posisi kursor.', 18),
+  f('coverUrl', 'Gambar cover', 'image', 'Unggah gambar, atau isi URL https://…'), f('tags', 'Tag', 'tags', 'pisahkan dengan koma: Golang, React'),
   f('published', 'Terbitkan', 'bool', 'Hilangkan centang untuk menyimpan sebagai draft')]
 
 function Collection({ path, items, fields, title, reload }: { path: string; items: Row[]; fields: Field[]; title: (r: Row) => string; reload: () => void }) {
