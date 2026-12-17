@@ -8,20 +8,22 @@ import (
 type Config struct {
 	Port, DatabaseURL, AllowedOrigin, GinMode string
 	AdminUsername, AdminPassword, JWTSecret   string
+	TrustedProxies                            string
 	UploadDir                                 string
 }
 
 func Load() Config {
 	loadDotEnv()
 	return Config{
-		Port:          get("PORT", "8080"),
-		DatabaseURL:   get("DATABASE_URL", "root:@tcp(127.0.0.1:3306)/portfolio?charset=utf8mb4&parseTime=True&loc=Local"),
-		AllowedOrigin: get("ALLOWED_ORIGIN", "http://localhost:5173"),
-		GinMode:       get("GIN_MODE", "debug"),
-		AdminUsername: get("ADMIN_USERNAME", "admin"),
-		AdminPassword: get("ADMIN_PASSWORD", ""),
-		JWTSecret:     get("JWT_SECRET", ""),
-		UploadDir:     get("UPLOAD_DIR", "uploads"),
+		Port:           get("PORT", "8080"),
+		DatabaseURL:    get("DATABASE_URL", "root:@tcp(127.0.0.1:3306)/portfolio?charset=utf8mb4&parseTime=True&loc=Local"),
+		AllowedOrigin:  get("ALLOWED_ORIGIN", "http://localhost:5173"),
+		GinMode:        get("GIN_MODE", "debug"),
+		AdminUsername:  get("ADMIN_USERNAME", "admin"),
+		AdminPassword:  get("ADMIN_PASSWORD", ""),
+		JWTSecret:      get("JWT_SECRET", ""),
+		UploadDir:      get("UPLOAD_DIR", "uploads"),
+		TrustedProxies: get("TRUSTED_PROXIES", ""),
 	}
 }
 
