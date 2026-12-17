@@ -3,6 +3,7 @@ node_modules/
 dist/
 backend/bin/
 backend/.deps
+backend/uploads/
 
 # secrets: never commit
 .env

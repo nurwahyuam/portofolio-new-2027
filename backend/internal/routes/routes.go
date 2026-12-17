@@ -3,6 +3,7 @@ package routes
 import (
 	"log/slog"
 	"net/http"
+	"os"
 
 	"portfolio/backend/internal/config"
 	"portfolio/backend/internal/handler"
@@ -28,6 +29,13 @@ func New(cfg config.Config, h *handler.Handler, a *handler.Admin) *gin.Engine {
 	v1.GET("/posts/:slug", h.Post)
 	v1.POST("/track", middleware.RateLimit(5, 30), h.Track)
 	v1.POST("/contact", middleware.RateLimit(0.1, 3), h.Contact) // ~1 per 10s, burst 3
+
+	_ = os.MkdirAll(cfg.UploadDir, 0o755)
+	uploads := r.Group("/uploads", func(c *gin.Context) {
+		c.Header("Cache-Control", "public, max-age=31536000, immutable")
+		c.Next()
+	})
+	uploads.StaticFS("/", gin.Dir(cfg.UploadDir, false)) // directory listing disabled
 
 	if cfg.AdminPassword != "" && len(cfg.JWTSecret) >= 32 {
 		a.Register(v1)

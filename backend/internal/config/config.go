@@ -8,6 +8,7 @@ import (
 type Config struct {
 	Port, DatabaseURL, AllowedOrigin, GinMode string
 	AdminUsername, AdminPassword, JWTSecret   string
+	UploadDir                                 string
 }
 
 func Load() Config {
@@ -20,6 +21,7 @@ func Load() Config {
 		AdminUsername: get("ADMIN_USERNAME", "admin"),
 		AdminPassword: get("ADMIN_PASSWORD", ""),
 		JWTSecret:     get("JWT_SECRET", ""),
+		UploadDir:     get("UPLOAD_DIR", "uploads"),
 	}
 }
 

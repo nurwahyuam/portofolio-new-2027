@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { fmtDate, type Post } from '../services/blog'
 import Reveal from '../components/Reveal'
 import Section from '../components/Section'
+import { assetUrl } from '../services/assets'
 
 export default function BlogPreview({ posts }: { posts: Post[] }) {
   return (
@@ -16,7 +17,7 @@ export default function BlogPreview({ posts }: { posts: Post[] }) {
                   <time dateTime={p.createdAt} className="font-mono text-xs text-muted">{fmtDate(p.createdAt)}</time>
                   <ArrowUpRight className="text-muted transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-ink" />
                 </div>
-                {p.coverUrl && <img src={p.coverUrl} alt="" loading="lazy" className="mt-4 h-32 w-full rounded-2xl object-cover" />}
+                {p.coverUrl && <img src={assetUrl(p.coverUrl)} alt="" loading="lazy" className="mt-4 h-32 w-full rounded-2xl object-cover" />}
                 <h3 className="mt-4 font-display text-xl font-extrabold tracking-tight">{p.title}</h3>
                 {p.excerpt && <p className="mt-2 line-clamp-3 text-sm text-muted">{p.excerpt}</p>}
               </div>
