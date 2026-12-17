@@ -232,6 +232,7 @@ func (a *Admin) Register(v1 *gin.RouterGroup) {
 	remove(a, p, "/messages", &model.ContactMessage{})
 	a.registerPosts(p)
 	a.registerStats(p)
+	a.registerUploads(p)
 }
 
 func (a *Admin) login(c *gin.Context) {

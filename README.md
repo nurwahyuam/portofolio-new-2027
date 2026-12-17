@@ -114,6 +114,7 @@ Buka `http://localhost:5173`.
 | `ADMIN_USERNAME` | `admin` | Username login admin |
 | `ADMIN_PASSWORD` | kosong | Password admin. Panel admin nonaktif jika kosong |
 | `JWT_SECRET` | kosong | Kunci penandatangan token, minimal 32 karakter. Panel admin nonaktif jika kosong atau kurang |
+| `UPLOAD_DIR` | `uploads` | Folder gambar unggahan dari admin (relatif terhadap folder tempat backend dijalankan; tidak masuk Git) |
 | `GITHUB_USERNAME` | otomatis | Opsional. Bawaannya diambil dari sosial media "GitHub" di admin |
 
 Jika MySQL Anda memakai password, ubah `DATABASE_URL` menjadi `root:PASSWORD@tcp(127.0.0.1:3306)/portfolio?charset=utf8mb4&parseTime=True&loc=Local`.
@@ -134,7 +135,7 @@ Yang bisa dikelola:
 
 - **Profil:** nama, headline, ringkasan, about, email, foto, pendidikan dan IPK.
 - **Sosial Media, Proyek, Skill, Pengalaman:** tambah, ubah, dan hapus. Teknologi proyek ditulis dipisah koma. Kolom Urutan menentukan posisi tampil (angka kecil tampil lebih dulu).
-- **Blog:** tulis artikel dalam Markdown, atur tag, cover, dan status draft atau terbit.
+- **Blog:** tulis artikel dalam Markdown, unggah gambar (cover dan di dalam isi artikel), atur tag, dan status draft atau terbit.
 - **Statistik:** tampilan halaman, pengunjung unik, halaman terpopuler, sumber kunjungan, dan perangkat.
 - **Pesan:** membaca dan menghapus pesan dari contact form.
 
@@ -162,6 +163,7 @@ Semua respons sukses berbentuk `{"data": ...}`. Respons gagal berbentuk `{"error
 | GET | `/api/v1/posts` | Daftar artikel yang terbit |
 | GET | `/api/v1/posts/:slug` | Detail satu artikel |
 | GET | `/api/v1/github` | Data grafik kontribusi GitHub (cache 30 menit) |
+| GET | `/uploads/<file>` | Gambar yang diunggah dari admin |
 | POST | `/api/v1/track` | Mencatat satu tampilan halaman (dipanggil otomatis oleh frontend) |
 | POST | `/api/v1/contact` | Kirim pesan dari contact form |
 
@@ -180,6 +182,7 @@ Aturan contact form: nama 2-100 karakter, email valid, pesan 10-2000 karakter. S
 | POST, PUT, DELETE | `/api/v1/admin/experiences[/:id]` | Kelola pengalaman |
 | GET, DELETE | `/api/v1/admin/messages[/:id]` | Lihat dan hapus pesan |
 | GET, POST, PUT, DELETE | `/api/v1/admin/posts[/:id]` | Kelola artikel blog (termasuk draft) |
+| POST | `/api/v1/admin/uploads` | Unggah gambar (JPG, PNG, GIF, WebP, maks 5 MB) |
 | GET | `/api/v1/admin/stats?days=7\|30\|90` | Statistik pengunjung |
 
 Contoh cek cepat:
