@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 
 	"portfolio/backend/internal/config"
 	"portfolio/backend/internal/handler"
@@ -15,6 +16,20 @@ import (
 func New(cfg config.Config, h *handler.Handler, a *handler.Admin) *gin.Engine {
 	gin.SetMode(cfg.GinMode)
 	r := gin.New()
+
+	// Trust no proxy by default so X-Forwarded-For cannot be spoofed (affects rate limits and visitor stats).
+	// Behind a reverse proxy, set TRUSTED_PROXIES (comma-separated IPs or CIDRs).
+	var proxies []string
+	for _, p := range strings.Split(cfg.TrustedProxies, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			proxies = append(proxies, p)
+		}
+	}
+	if err := r.SetTrustedProxies(proxies); err != nil {
+		slog.Error("invalid TRUSTED_PROXIES, trusting no proxy", "err", err)
+		_ = r.SetTrustedProxies(nil)
+	}
+
 	r.Use(gin.Logger(), gin.Recovery(), middleware.SecurityHeaders(), middleware.CORS(cfg.AllowedOrigin))
 	r.GET("/healthz", func(c *gin.Context) { c.Status(http.StatusNoContent) })
 

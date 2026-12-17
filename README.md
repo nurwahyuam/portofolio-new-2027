@@ -111,6 +111,7 @@ Buka `http://localhost:5173`.
 | `DATABASE_URL` | `root:@tcp(127.0.0.1:3306)/portfolio?charset=utf8mb4&parseTime=True&loc=Local` | Koneksi MySQL. Format: `user:password@tcp(host:port)/database?...` |
 | `ALLOWED_ORIGIN` | `http://localhost:5173` | Origin frontend yang diizinkan CORS |
 | `GIN_MODE` | `debug` | Gunakan `release` untuk produksi |
+| `TRUSTED_PROXIES` | kosong | Isi IP reverse proxy (dipisah koma) jika di belakang Nginx atau Cloudflare. Kosong berarti tidak memercayai proxy mana pun |
 | `ADMIN_USERNAME` | `admin` | Username login admin |
 | `ADMIN_PASSWORD` | kosong | Password admin. Panel admin nonaktif jika kosong |
 | `JWT_SECRET` | kosong | Kunci penandatangan token, minimal 32 karakter. Panel admin nonaktif jika kosong atau kurang |
