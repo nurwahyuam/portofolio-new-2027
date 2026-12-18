@@ -133,11 +133,12 @@ func save[R any](a *Admin, c *gin.Context, id uint, build func(R) (any, error)) 
 		c.JSON(422, gin.H{"error": err.Error()})
 		return
 	}
-	if id == 0 {
-		err = a.svc.Create(v)
-	} else {
-		err = a.svc.Replace(v, id)
-	}
+	err = a.trackMedia(func() error {
+		if id == 0 {
+			return a.svc.Create(v)
+		}
+		return a.svc.Replace(v, id)
+	})
 	if err != nil {
 		adminFail(c, err)
 		return
@@ -151,7 +152,7 @@ func remove(a *Admin, g *gin.RouterGroup, path string, table any) {
 		if !ok {
 			return
 		}
-		if err := a.svc.Delete(table, id); err != nil {
+		if err := a.trackMedia(func() error { return a.svc.Delete(table, id) }); err != nil {
 			adminFail(c, err)
 			return
 		}
@@ -233,6 +234,7 @@ func (a *Admin) Register(v1 *gin.RouterGroup) {
 	a.registerPosts(p)
 	a.registerStats(p)
 	a.registerUploads(p)
+	a.registerMedia(p)
 }
 
 func (a *Admin) login(c *gin.Context) {
