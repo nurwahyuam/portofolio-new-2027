@@ -14,6 +14,7 @@ Website portfolio full-stack dengan frontend dan backend terpisah, lengkap denga
 - **Blog developer:** artikel Markdown dengan tag, status draft/terbit, dan blok kode.
 - **Halaman admin:** kelola seluruh konten, blog, dan pesan masuk (login JWT).
 - **Statistik pengunjung:** tanpa cookie dan tanpa menyimpan IP, dilihat di halaman admin.
+- **Contact modern:** form kontak, tombol WhatsApp (tambahkan sosial media `WhatsApp` dengan URL `https://wa.me/62...` di admin), dan asisten chat berbasis aturan yang menjawab dari isi portfolio.
 
 ## Prasyarat
 
