@@ -15,6 +15,7 @@ import Experience from '../sections/Experience'
 import GitHubActivity from '../sections/GitHubActivity'
 import BlogPreview from '../sections/BlogPreview'
 import Marquee from '../components/Marquee'
+import Chatbot from '../components/Chatbot'
 import Contact from '../sections/Contact'
 
 export default function Home() {
@@ -58,6 +59,7 @@ export default function Home() {
         <Contact p={profile} />
       </main>
       <Footer name={profile.fullName} />
+      <Chatbot data={{ profile, projects, skills, experiences, posts: blog.data ?? [] }} />
     </>
   )
 }
