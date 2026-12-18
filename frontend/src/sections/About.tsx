@@ -1,6 +1,7 @@
 import type { Profile } from '../types'
 import Reveal from '../components/Reveal'
 import Section from '../components/Section'
+import CountUp from '../components/CountUp'
 
 export default function About({ p }: { p: Profile }) {
   const [gpa, max] = p.educationGpa.split('/')
@@ -14,7 +15,7 @@ export default function About({ p }: { p: Profile }) {
             <p className="font-mono text-xs uppercase tracking-wider text-muted">Education</p>
             <p className="mt-4 font-display text-xl font-bold">{p.educationDegree}</p>
             <p className="mt-1 text-muted">{p.educationInstitution}</p>
-            {gpa && <p className="mt-6 font-display text-5xl font-extrabold text-ink">{gpa}{max && <span className="text-base font-medium text-muted"> / {max}</span>}</p>}
+            {gpa && <p className="mt-6 font-display text-5xl font-extrabold text-ink">{Number.isFinite(Number(gpa)) ? <CountUp to={Number(gpa)} decimals={2} /> : gpa}{max && <span className="text-base font-medium text-muted"> / {max}</span>}</p>}
           </Reveal>
         )}
       </div>

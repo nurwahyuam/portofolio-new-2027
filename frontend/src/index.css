@@ -6,3 +6,12 @@ html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
 ::selection{background:var(--accent);color:#121212}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.marquee-track{animation:marquee 45s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes cell-in{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.cell-in{animation:cell-in .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes blob{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-40px,30px) scale(1.1)}66%{transform:translate(30px,-30px) scale(.95)}}
+.hero-blob{animation:blob 18s ease-in-out infinite}
+.hero-blob-2{animation-duration:24s;animation-direction:reverse}
+@media (prefers-reduced-motion:reduce){.marquee-track,.cell-in,.hero-blob{animation:none}}

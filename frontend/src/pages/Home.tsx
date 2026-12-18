@@ -14,6 +14,7 @@ import Skills from '../sections/Skills'
 import Experience from '../sections/Experience'
 import GitHubActivity from '../sections/GitHubActivity'
 import BlogPreview from '../sections/BlogPreview'
+import Marquee from '../components/Marquee'
 import Contact from '../sections/Contact'
 
 export default function Home() {
@@ -30,6 +31,7 @@ export default function Home() {
   if (error || !data) return <><Navbar /><ErrorState message={error ?? 'No data'} onRetry={retry} /></>
 
   const [profile, projects, skills, experiences] = data
+  const marquee = [...new Set(skills.map((s) => s.name))].slice(0, 14)
   const hasAbout = !!(profile.about || profile.summary || profile.educationInstitution)
   const nav: NavItem[] = [
     hasAbout && { id: 'about', label: 'About' },
@@ -46,6 +48,7 @@ export default function Home() {
       <Navbar items={nav} />
       <main>
         <Hero p={profile} />
+        {marquee.length >= 4 && <Marquee items={marquee} />}
         {hasAbout && <About p={profile} />}
         {projects.length > 0 && <Projects projects={projects} />}
         {skills.length > 0 && <Skills skills={skills} />}
