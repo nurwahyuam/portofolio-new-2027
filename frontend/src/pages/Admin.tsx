@@ -7,6 +7,7 @@ import FormCard, { type Field, type Row } from '../components/FormCard'
 import { ErrorState, Loading } from '../components/State'
 import StatsPanel from '../components/StatsPanel'
 import MediaPanel from '../components/MediaPanel'
+import MailStatus from '../components/MailStatus'
 
 const TABS = ['Statistik', 'Profil', 'Sosial Media', 'Proyek', 'Skill', 'Pengalaman', 'Blog', 'Media', 'Pesan'] as const
 const f = (key: string, label: string, kind?: Field['kind'], hint?: string, rows?: number): Field => ({ key, label, kind, hint, rows })
@@ -86,6 +87,7 @@ export default function Admin() {
             {tab === 'Media' && <MediaPanel />}
             {tab === 'Pesan' && (
               <div className="space-y-4">
+                <MailStatus />
                 {messages.length === 0 && <p className="text-sm text-muted">Belum ada pesan.</p>}
                 {messages.map((m) => (
                   <article key={String(m.id)} className="rounded-2xl border border-line bg-card p-5">
