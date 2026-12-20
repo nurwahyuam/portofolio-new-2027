@@ -1,7 +1,6 @@
 package service
 
 import (
-	"html"
 	"strings"
 
 	"portfolio/backend/internal/model"
@@ -32,6 +31,11 @@ func (s *Service) Skills() ([]model.Skill, error)             { return s.repo.Sk
 func (s *Service) Experiences() ([]model.Experience, error)   { return s.repo.Experiences() }
 
 func (s *Service) SubmitContact(name, email, msg, ip string) error {
-	clean := func(v string) string { return html.EscapeString(strings.TrimSpace(v)) }
-	return s.repo.SaveMessage(&model.ContactMessage{Name: clean(name), Email: clean(email), Message: clean(msg), IP: ip})
+	// Stored as plain text: React escapes it on display and the notification email is plain text.
+	m := &model.ContactMessage{Name: strings.TrimSpace(name), Email: strings.TrimSpace(email), Message: strings.TrimSpace(msg), IP: ip}
+	if err := s.repo.SaveMessage(m); err != nil {
+		return err
+	}
+	go s.notifyContact(*m)
+	return nil
 }
