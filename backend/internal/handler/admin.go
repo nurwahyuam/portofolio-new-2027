@@ -235,6 +235,7 @@ func (a *Admin) Register(v1 *gin.RouterGroup) {
 	a.registerStats(p)
 	a.registerUploads(p)
 	a.registerMedia(p)
+	a.registerMail(p)
 }
 
 func (a *Admin) login(c *gin.Context) {
