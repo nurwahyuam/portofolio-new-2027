@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { motion, useMotionTemplate, useMotionValue } from 'motion/react'
 import type { Project } from '../types'
 import Reveal from './Reveal'
+import { assetUrl } from '../services/assets'
 
 const SPAN = ['md:col-span-2', '', '', 'md:col-span-2', '', 'md:col-span-2']
 
@@ -24,7 +25,7 @@ export default function ProjectCard({ p, i }: { p: Project; i: number }) {
         </div>
         {p.thumbnailUrl && (
           <div className="my-4 overflow-hidden rounded-2xl">
-            <img src={p.thumbnailUrl} alt={`${p.title} thumbnail`} loading="lazy" className="h-36 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <img src={assetUrl(p.thumbnailUrl)} alt={`${p.title} thumbnail`} loading="lazy" className="h-36 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
           </div>
         )}
         <div className="mt-8">
