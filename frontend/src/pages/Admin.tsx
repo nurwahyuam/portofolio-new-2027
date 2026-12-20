@@ -6,17 +6,18 @@ import { useApi } from '../hooks/useApi'
 import FormCard, { type Field, type Row } from '../components/FormCard'
 import { ErrorState, Loading } from '../components/State'
 import StatsPanel from '../components/StatsPanel'
+import MediaPanel from '../components/MediaPanel'
 
-const TABS = ['Statistik', 'Profil', 'Sosial Media', 'Proyek', 'Skill', 'Pengalaman', 'Blog', 'Pesan'] as const
+const TABS = ['Statistik', 'Profil', 'Sosial Media', 'Proyek', 'Skill', 'Pengalaman', 'Blog', 'Media', 'Pesan'] as const
 const f = (key: string, label: string, kind?: Field['kind'], hint?: string, rows?: number): Field => ({ key, label, kind, hint, rows })
 
 const PROFILE = [f('fullName', 'Nama lengkap'), f('headline', 'Headline'), f('summary', 'Ringkasan (maks 500)', 'area'), f('about', 'Tentang saya (maks 2000)', 'area'),
-  f('email', 'Email'), f('avatarUrl', 'Foto profil', undefined, 'URL https://… atau /images/foto.jpg'), f('educationDegree', 'Gelar'),
+  f('email', 'Email'), f('avatarUrl', 'Foto profil', 'image', 'Unggah foto, atau isi URL https://…'), f('educationDegree', 'Gelar'),
   f('educationInstitution', 'Institusi'), f('educationGpa', 'IPK', undefined, 'contoh: 3.89/4.00')]
 const SOCIAL = [f('platform', 'Platform'), f('url', 'URL', undefined, 'harus diawali https://'), f('sortOrder', 'Urutan', 'number')]
 const PROJECT = [f('title', 'Judul'), f('slug', 'Slug', undefined, 'huruf kecil, angka, tanda hubung'), f('category', 'Kategori'),
-  f('description', 'Deskripsi singkat (maks 500)', 'area'), f('details', 'Detail (maks 2000)', 'area'),
-  f('thumbnailUrl', 'Thumbnail', undefined, 'https://… atau /images/proyek.png'), f('githubUrl', 'GitHub URL'), f('liveUrl', 'Live demo URL'),
+  f('description', 'Deskripsi singkat (maks 500)', 'area'), f('details', 'Detail proyek (Markdown, maks 2000)', 'markdown', 'Klik "Sisipkan gambar" untuk menambah screenshot di halaman proyek.', 8),
+  f('thumbnailUrl', 'Gambar utama', 'image', 'Tampil di kartu proyek dan di bagian atas halaman proyek'), f('githubUrl', 'GitHub URL'), f('liveUrl', 'Live demo URL'),
   f('technologies', 'Teknologi', 'tags', 'pisahkan dengan koma: React, Golang'), f('sortOrder', 'Urutan', 'number')]
 const SKILL = [f('category', 'Kategori'), f('name', 'Nama skill'), f('sortOrder', 'Urutan', 'number')]
 const EXP = [f('kind', 'Jenis', undefined, 'Internship / Freelance / Organisasi'), f('title', 'Posisi / judul'), f('organization', 'Organisasi'),
@@ -82,6 +83,7 @@ export default function Admin() {
             {tab === 'Skill' && <Collection path="skills" items={asRows(skills)} fields={SKILL} title={(r) => `${r.category} — ${r.name}`} reload={retry} />}
             {tab === 'Pengalaman' && <Collection path="experiences" items={asRows(experiences)} fields={EXP} title={(r) => String(r.title)} reload={retry} />}
             {tab === 'Blog' && <Collection path="posts" items={posts} fields={POST} title={(r) => `${r.published ? '' : '[Draft] '}${r.title}`} reload={retry} />}
+            {tab === 'Media' && <MediaPanel />}
             {tab === 'Pesan' && (
               <div className="space-y-4">
                 {messages.length === 0 && <p className="text-sm text-muted">Belum ada pesan.</p>}

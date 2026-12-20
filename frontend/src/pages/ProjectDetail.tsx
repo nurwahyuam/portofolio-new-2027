@@ -5,6 +5,8 @@ import { api } from '../services/api'
 import { useApi } from '../hooks/useApi'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import Markdown from '../components/Markdown'
+import { assetUrl } from '../services/assets'
 import { ErrorState, Loading } from '../components/State'
 
 export default function ProjectDetail() {
@@ -28,9 +30,9 @@ export default function ProjectDetail() {
           <article className="mt-10">
             <p className="font-mono text-xs uppercase tracking-wider text-ink">{p.category}</p>
             <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight md:text-6xl">{p.title}</h1>
-            {p.thumbnailUrl && <img src={p.thumbnailUrl} alt={`${p.title} thumbnail`} className="mt-10 w-full rounded-3xl border border-line object-cover" />}
+            {p.thumbnailUrl && <img src={assetUrl(p.thumbnailUrl)} alt={`${p.title} thumbnail`} className="mt-10 w-full rounded-3xl border border-line object-cover" />}
             {p.description && <p className="mt-8 text-lg text-muted">{p.description}</p>}
-            {p.details && <p className="mt-6 whitespace-pre-line leading-relaxed text-muted">{p.details}</p>}
+            {p.details && <div className="mt-6"><Markdown>{p.details}</Markdown></div>}
             {p.technologies.length > 0 && (
               <ul className="mt-8 flex flex-wrap gap-2">{p.technologies.map((t) => <li key={t.name} className="rounded-full border border-line px-3 py-1 text-sm text-muted">{t.name}</li>)}</ul>
             )}
