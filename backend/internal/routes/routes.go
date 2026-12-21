@@ -39,6 +39,7 @@ func New(cfg config.Config, h *handler.Handler, a *handler.Admin) *gin.Engine {
 	v1.GET("/projects/:slug", h.Project)
 	v1.GET("/skills", h.Skills)
 	v1.GET("/experiences", h.Experiences)
+	v1.GET("/config", h.Config)
 	v1.GET("/github", middleware.RateLimit(2, 10), h.GitHub)
 	v1.GET("/posts", h.Posts)
 	v1.GET("/posts/:slug", h.Post)
