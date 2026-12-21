@@ -10,4 +10,4 @@ export interface Project {
 }
 export interface Skill { category: string; name: string }
 export interface Experience { kind: string; title: string; organization: string; period: string; description: string }
-export interface ContactPayload { name: string; email: string; message: string; website: string }
+export interface ContactPayload { name: string; email: string; message: string; website: string; captcha?: string }

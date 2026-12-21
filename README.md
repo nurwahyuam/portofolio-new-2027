@@ -14,7 +14,7 @@ Website portfolio full-stack dengan frontend dan backend terpisah, lengkap denga
 - **Blog developer:** artikel Markdown dengan tag, status draft/terbit, dan blok kode.
 - **Halaman admin:** kelola seluruh konten, blog, dan pesan masuk (login JWT).
 - **Statistik pengunjung:** tanpa cookie dan tanpa menyimpan IP, dilihat di halaman admin.
-- **Contact modern:** form kontak, tombol WhatsApp (tambahkan sosial media `WhatsApp` dengan URL `https://wa.me/62...` di admin), dan asisten chat berbasis aturan yang menjawab dari isi portfolio.
+- **Contact modern:** form kontak, tombol WhatsApp (tambahkan sosial media `WhatsApp` dengan URL `https://wa.me/62...` di admin), asisten chat berbasis aturan yang menjawab dari isi portfolio, dan notifikasi email untuk pesan baru.
 
 ## Prasyarat
 
@@ -117,6 +117,9 @@ Buka `http://localhost:5173`.
 | `ADMIN_PASSWORD` | kosong | Password admin. Panel admin nonaktif jika kosong |
 | `JWT_SECRET` | kosong | Kunci penandatangan token, minimal 32 karakter. Panel admin nonaktif jika kosong atau kurang |
 | `UPLOAD_DIR` | `uploads` | Folder gambar unggahan dari admin (relatif terhadap folder tempat backend dijalankan; tidak masuk Git) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | kosong | Opsional. Server SMTP untuk notifikasi email pesan baru (port 587 STARTTLS atau 465 SSL) |
+| `SMTP_FROM` / `NOTIFY_EMAIL` | otomatis | Opsional. Pengirim (bawaan: `SMTP_USER`) dan tujuan notifikasi (bawaan: email di Profil) |
+| `RECAPTCHA_SITE_KEY` / `RECAPTCHA_SECRET` | kosong | Opsional. Kunci reCAPTCHA v2 untuk form kontak (aktif hanya jika keduanya diisi) |
 | `GITHUB_USERNAME` | otomatis | Opsional. Bawaannya diambil dari sosial media "GitHub" di admin |
 
 Jika MySQL Anda memakai password, ubah `DATABASE_URL` menjadi `root:PASSWORD@tcp(127.0.0.1:3306)/portfolio?charset=utf8mb4&parseTime=True&loc=Local`.
@@ -139,6 +142,7 @@ Yang bisa dikelola:
 - **Sosial Media, Proyek, Skill, Pengalaman:** tambah, ubah, dan hapus. Teknologi proyek ditulis dipisah koma. Kolom Urutan menentukan posisi tampil (angka kecil tampil lebih dulu).
 - **Blog:** tulis artikel dalam Markdown, unggah gambar (cover dan di dalam isi artikel), atur tag, dan status draft atau terbit.
 - **Statistik:** tampilan halaman, pengunjung unik, halaman terpopuler, sumber kunjungan, dan perangkat.
+- **Media:** lihat semua gambar unggahan, ketahui dipakai di mana, dan hapus yang tidak dipakai. Gambar yang diganti atau dihapus dari blog, proyek, atau profil ikut terhapus otomatis dari folder `uploads`, dan sisa yang tertinggal disapu otomatis setiap jam (hanya yang berumur lebih dari 24 jam).
 - **Pesan:** membaca dan menghapus pesan dari contact form.
 
 Catatan penggunaan:
@@ -164,6 +168,7 @@ Semua respons sukses berbentuk `{"data": ...}`. Respons gagal berbentuk `{"error
 | GET | `/api/v1/experiences` | Daftar pengalaman |
 | GET | `/api/v1/posts` | Daftar artikel yang terbit |
 | GET | `/api/v1/posts/:slug` | Detail satu artikel |
+| GET | `/api/v1/config` | Pengaturan publik (site key reCAPTCHA, kosong jika nonaktif) |
 | GET | `/api/v1/github` | Data grafik kontribusi GitHub (cache 30 menit) |
 | GET | `/uploads/<file>` | Gambar yang diunggah dari admin |
 | POST | `/api/v1/track` | Mencatat satu tampilan halaman (dipanggil otomatis oleh frontend) |
@@ -185,6 +190,10 @@ Aturan contact form: nama 2-100 karakter, email valid, pesan 10-2000 karakter. S
 | GET, DELETE | `/api/v1/admin/messages[/:id]` | Lihat dan hapus pesan |
 | GET, POST, PUT, DELETE | `/api/v1/admin/posts[/:id]` | Kelola artikel blog (termasuk draft) |
 | POST | `/api/v1/admin/uploads` | Unggah gambar (JPG, PNG, GIF, WebP, maks 5 MB) |
+| GET, DELETE | `/api/v1/admin/media[/:name]` | Daftar gambar unggahan dan hapus yang tidak dipakai |
+| GET | `/api/v1/admin/mail` | Status notifikasi email |
+| POST | `/api/v1/admin/mail/test` | Kirim email uji ke alamat tujuan |
+| POST | `/api/v1/admin/media/cleanup` | Hapus semua gambar tidak dipakai (kecuali yang baru diunggah) |
 | GET | `/api/v1/admin/stats?days=7\|30\|90` | Statistik pengunjung |
 
 Contoh cek cepat:
@@ -201,6 +210,41 @@ curl localhost:8080/api/v1/projects
 | `npm run dev` | Server pengembangan (port 5173) |
 | `npm run build` | Type-check lalu build produksi ke `dist/` |
 | `npm run preview` | Pratinjau hasil build |
+
+## Perlindungan Bot (reCAPTCHA, opsional)
+
+Form kontak sudah dilindungi honeypot, batas laju, dan validasi. Untuk perlindungan tambahan terhadap bot, aktifkan Google reCAPTCHA v2:
+
+1. Buka <https://www.google.com/recaptcha/admin/create>.
+2. Pilih tipe **reCAPTCHA v2**, lalu **"I'm not a robot" Checkbox**. Tipe lain (v3 atau invisible) tidak cocok dengan kode ini.
+3. Pada Domains, tambahkan `localhost` (untuk pengembangan) dan domain situs Anda.
+4. Salin **Site Key** dan **Secret Key** ke `backend/.env`:
+   ```
+   RECAPTCHA_SITE_KEY=...
+   RECAPTCHA_SECRET=...
+   ```
+5. Restart backend. Verifikasi "Saya bukan robot" muncul dalam jendela kecil setelah pengunjung menekan **Kirim pesan**, dan pesan terkirim otomatis begitu verifikasi selesai. Cek cepat: `http://localhost:8080/api/v1/config` menampilkan site key jika aktif.
+
+Fitur ini hanya aktif jika **kedua** kunci diisi. Verifikasi dilakukan di backend, jadi bot tidak bisa melewatinya dengan memanggil API langsung. Untuk uji lokal tanpa membuat akun, Google menyediakan kunci uji (selalu lolos, dengan label peringatan): site key `6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI` dan secret `6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe`. Jangan dipakai di produksi.
+
+## Notifikasi Email (opsional)
+
+Setiap pesan baru dari form kontak tetap disimpan di database. Jika SMTP diatur, salinannya juga dikirim ke email Anda (Reply-To diarahkan ke pengirim, jadi cukup tekan Balas).
+
+Contoh dengan Gmail, isi di `backend/.env` lalu restart backend:
+
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=emailanda@gmail.com
+SMTP_PASS=app-password-16-huruf-tanpa-spasi
+```
+
+1. Aktifkan verifikasi 2 langkah di akun Google.
+2. Buka <https://myaccount.google.com/apppasswords>, buat App Password, dan salin ke `SMTP_PASS` (bukan password Gmail biasa).
+3. Buka `/admin`, tab **Pesan**, lalu klik **Kirim email uji** untuk memastikan pengaturannya benar.
+
+Alamat tujuan bawaannya adalah email di tab Profil, atau isi `NOTIFY_EMAIL`. Pengiriman email gagal tidak mempengaruhi pengunjung: pesan tetap tersimpan, dan kesalahannya dicatat di log backend. Notifikasi dibatasi 20 email per jam.
 
 ## Perintah Pengembangan (Makefile)
 
