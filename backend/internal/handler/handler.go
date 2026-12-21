@@ -43,17 +43,27 @@ type contactReq struct {
 	Email   string `json:"email" binding:"required,email,max=254"`
 	Message string `json:"message" binding:"required,min=10,max=2000"`
 	Website string `json:"website"` // honeypot: must stay empty
+	Captcha string `json:"captcha" binding:"max=4096"`
 }
 
 func (h *Handler) Contact(c *gin.Context) {
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 8<<10)
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16<<10)
 	var r contactReq
 	if err := c.ShouldBindJSON(&r); err != nil {
-		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "invalid input: check name, email and message length"})
+		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "Data tidak valid: periksa panjang nama, email, dan pesan."})
 		return
 	}
 	if r.Website != "" { // bot: pretend success
 		c.JSON(http.StatusAccepted, gin.H{"data": "received"})
+		return
+	}
+	if err := h.svc.VerifyCaptcha(r.Captcha, c.ClientIP()); err != nil {
+		if errors.Is(err, service.ErrCaptchaFailed) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Verifikasi captcha gagal. Centang kotak “Saya bukan robot” lalu coba lagi."})
+			return
+		}
+		slog.Warn("captcha verification unavailable", "err", err)
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Layanan verifikasi sedang tidak tersedia. Coba lagi nanti."})
 		return
 	}
 	if err := h.svc.SubmitContact(r.Name, r.Email, r.Message, c.ClientIP()); err != nil {

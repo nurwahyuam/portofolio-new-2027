@@ -46,7 +46,7 @@ func RateLimit(r rate.Limit, burst int) gin.HandlerFunc {
 		}
 		mu.Unlock()
 		if !l.Allow() {
-			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": "too many requests, try again later"})
+			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": "Terlalu banyak permintaan. Coba lagi beberapa saat lagi."})
 			return
 		}
 		c.Next()
