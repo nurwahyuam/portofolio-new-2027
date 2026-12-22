@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { call } from '../services/admin'
-import { useApi } from '../hooks/useApi'
+import { useResource } from '../hooks/useResource'
 import { ErrorState, Loading } from './State'
 
 interface Totals { views: number; visitors: number }
@@ -30,7 +30,7 @@ function Ranked({ title, items }: { title: string; items: Count[] }) {
 
 export default function StatsPanel() {
   const [days, setDays] = useState(30)
-  const { data, error, loading, retry } = useApi(() => call<Stats>('GET', `/stats?days=${days}`), [days])
+  const { data, error, loading, reload: retry } = useResource(() => call<Stats>('GET', `/stats?days=${days}`), [days])
   const max = Math.max(1, ...(data?.daily.map((d) => d.views) ?? [0]))
   const cards: [string, Totals | undefined][] = [['Hari ini', data?.today], ['7 hari', data?.last7], ['30 hari', data?.last30], ['Semua waktu', data?.all]]
 
