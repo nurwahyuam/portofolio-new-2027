@@ -1,7 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { ImagePlus, LoaderCircle } from 'lucide-react'
+import { ChevronDown, ImagePlus, LoaderCircle, Trash2 } from 'lucide-react'
 import { uploadImage } from '../services/admin'
 import { assetUrl } from '../services/assets'
+import { useAdminUI } from './AdminUI'
 
 export type Row = Record<string, unknown>
 export interface Field { key: string; label: string; kind?: 'text' | 'area' | 'number' | 'tags' | 'bool' | 'markdown' | 'image'; hint?: string; rows?: number }
@@ -9,10 +10,11 @@ export interface Field { key: string; label: string; kind?: 'text' | 'area' | 'n
 const input = 'mt-1 w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-fg'
 const pickBtn = 'inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-fg hover:border-fg disabled:opacity-60'
 
-export default function FormCard({ heading, fields, initial, onSave, onDelete, saveLabel = 'Simpan' }: {
-  heading: string; fields: Field[]; initial?: Row; saveLabel?: string
+export default function FormCard({ heading, subtitle, badge, fields, initial, defaultOpen, onSave, onDelete, saveLabel = 'Simpan' }: {
+  heading: string; subtitle?: string; badge?: string; fields: Field[]; initial?: Row; defaultOpen?: boolean; saveLabel?: string
   onSave: (body: Row) => Promise<void>; onDelete?: () => Promise<void>
 }) {
+  const { confirm, toast } = useAdminUI()
   const blank = () => Object.fromEntries(fields.map((f) => [f.key, f.kind === 'bool' ? 'false' : '']))
   const [v, setV] = useState<Record<string, string>>(() =>
     initial ? Object.fromEntries(fields.map((f) => {
@@ -27,7 +29,16 @@ export default function FormCard({ heading, fields, initial, onSave, onDelete, s
 
   const run = async (fn: () => Promise<void>, ok: string) => {
     setSt({ t: 'busy' })
-    try { await fn(); setSt({ t: 'ok', m: ok }) } catch (e) { setSt({ t: 'err', m: e instanceof Error ? e.message : 'Gagal' }) }
+    try { await fn(); setSt({ t: 'idle' }); toast(ok) } catch (e) { setSt({ t: 'err', m: e instanceof Error ? e.message : 'Gagal' }) }
+  }
+
+  async function askDelete() {
+    if (!onDelete) return
+    const yes = await confirm({
+      title: 'Hapus data ini?',
+      message: heading ? `“${heading}” akan dihapus permanen dan tidak bisa dikembalikan.` : 'Data akan dihapus permanen dan tidak bisa dikembalikan.',
+    })
+    if (yes) await run(onDelete, 'Data dihapus')
   }
 
   function pickImage(f: Field) {
@@ -71,7 +82,7 @@ export default function FormCard({ heading, fields, initial, onSave, onDelete, s
         : f.kind === 'bool' ? v[f.key] === 'true'
         : f.kind === 'tags' ? v[f.key].split(',').map((s) => s.trim()).filter(Boolean)
         : v[f.key].trim()]))
-    run(async () => { await onSave(body); if (!initial) setV(blank()) }, 'Tersimpan')
+    run(async () => { await onSave(body); if (!initial) setV(blank()) }, initial ? 'Perubahan disimpan' : 'Data ditambahkan')
   }
 
   const upBtn = (f: Field, label: string) => (
@@ -82,8 +93,15 @@ export default function FormCard({ heading, fields, initial, onSave, onDelete, s
   )
 
   return (
-    <details open={!initial} className="rounded-2xl border border-line bg-card">
-      <summary className="cursor-pointer select-none px-5 py-4 font-display font-bold">{heading || '(tanpa judul)'}</summary>
+    <details open={defaultOpen ?? !initial} className="group overflow-hidden rounded-2xl border border-line bg-card">
+      <summary className="flex cursor-pointer select-none list-none items-center gap-3 px-5 py-4 transition-colors hover:bg-bg/40 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-display font-bold">{heading || '(tanpa judul)'}</span>
+          {subtitle && <span className="mt-0.5 block truncate text-xs text-muted">{subtitle}</span>}
+        </span>
+        {badge && <span className="shrink-0 rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">{badge}</span>}
+        <ChevronDown size={18} className="shrink-0 text-muted transition-transform duration-200 group-open:rotate-180" />
+      </summary>
       <form onSubmit={submit} className="grid gap-4 border-t border-line p-5 md:grid-cols-2">
         {fields.map((f) => {
           const long = f.kind === 'area' || f.kind === 'markdown'
@@ -106,11 +124,15 @@ export default function FormCard({ heading, fields, initial, onSave, onDelete, s
             </label>
           )
         })}
-        <div className="flex flex-wrap items-center gap-3 md:col-span-2">
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4 md:col-span-2">
           <button type="submit" disabled={st.t === 'busy'} className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-sm font-semibold text-black disabled:opacity-60">
             {st.t === 'busy' && <LoaderCircle size={14} className="animate-spin" />}{saveLabel}
           </button>
-          {onDelete && <button type="button" onClick={() => run(onDelete, 'Dihapus')} className="rounded-full border border-line px-5 py-2 text-sm text-red-500 hover:border-red-500">Hapus</button>}
+          {onDelete && (
+            <button type="button" onClick={askDelete} disabled={st.t === 'busy'} className="inline-flex items-center gap-1.5 rounded-full border border-line px-5 py-2 text-sm text-red-500 transition-colors hover:border-red-500 disabled:opacity-60">
+              <Trash2 size={14} />Hapus
+            </button>
+          )}
           <span aria-live="polite" className={`text-sm ${st.t === 'err' ? 'text-red-500' : 'text-ink'}`}>{st.m}</span>
         </div>
       </form>
