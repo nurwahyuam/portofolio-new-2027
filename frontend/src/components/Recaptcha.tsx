@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { currentLang, useLang } from '../i18n/LangContext'
 
 interface GRecaptcha {
   render: (el: HTMLElement, opts: Record<string, unknown>) => number
@@ -14,7 +15,7 @@ function loadScript(): Promise<void> {
   loader = new Promise<void>((resolve, reject) => {
     window.__recaptchaLoaded = () => resolve()
     const s = document.createElement('script')
-    s.src = 'https://www.google.com/recaptcha/api.js?onload=__recaptchaLoaded&render=explicit&hl=id'
+    s.src = `https://www.google.com/recaptcha/api.js?onload=__recaptchaLoaded&render=explicit&hl=${currentLang()}`
     s.async = true
     s.defer = true
     s.onerror = () => { loader = null; reject(new Error('reCAPTCHA failed to load')) }
@@ -32,6 +33,7 @@ export default function Recaptcha({ siteKey, onToken, resetKey }: { siteKey: str
   const widget = useRef<number | null>(null)
   const cb = useRef(onToken)
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const { t } = useLang()
   const [theme, setTheme] = useState(readTheme)
 
   useEffect(() => { cb.current = onToken }, [onToken])
@@ -70,8 +72,8 @@ export default function Recaptcha({ siteKey, onToken, resetKey }: { siteKey: str
   return (
     <div>
       <div ref={box} className="min-h-19.5" />
-      {state === 'loading' && <p className="text-xs text-muted">Memuat verifikasi…</p>}
-      {state === 'error' && <p role="alert" className="text-xs text-red-500">Verifikasi tidak dapat dimuat. Muat ulang halaman, atau hubungi saya lewat WhatsApp atau email.</p>}
+      {state === 'loading' && <p className="text-xs text-muted">{t('captcha.loading')}</p>}
+      {state === 'error' && <p role="alert" className="text-xs text-red-500">{t('captcha.error')}</p>}
     </div>
   )
 }

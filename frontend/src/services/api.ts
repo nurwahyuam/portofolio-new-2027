@@ -1,4 +1,5 @@
 import type { ContactPayload, Experience, Profile, Project, Skill } from '../types'
+import { ApiError, NETWORK_ERROR } from './errors'
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api/v1'
 
@@ -7,10 +8,10 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(BASE + path, init)
   } catch {
-    throw new Error('Cannot reach the server. Make sure the backend is running.')
+    throw new ApiError(NETWORK_ERROR, 'network')
   }
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(json.error ?? `Request failed (${res.status})`)
+  if (!res.ok) throw new ApiError(json.error ?? `Request failed (${res.status})`, json.code)
   return json.data as T
 }
 

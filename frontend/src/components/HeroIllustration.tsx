@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import art from '../assets/hero-illustration.svg?raw'
+import { useLang } from '../i18n/LangContext'
 
 // The SVG is our own static asset (no user content). It is inlined so its colors follow the site theme and
 // its CSS animations run. The pointer position drives a gentle 3D tilt of the whole scene, plus the
 // --px/--py CSS variables that the SVG layers use to move at different depths (parallax).
 export default function HeroIllustration() {
   const reduce = useReducedMotion()
+  const { t } = useLang()
   const ref = useRef<HTMLDivElement>(null)
   const px = useMotionValue(0)
   const py = useMotionValue(0)
@@ -37,7 +39,7 @@ export default function HeroIllustration() {
     <motion.div
       ref={ref}
       role="img"
-      aria-label="Ilustrasi editor kode Golang yang terhubung ke antarmuka web, dikelilingi teknologi React, MySQL, dan REST"
+      aria-label={t('hero.illustration')}
       style={reduce ? undefined : { rotateX, rotateY, transformPerspective: 900 }}
       className="size-full [&>svg]:size-full [&>svg]:overflow-visible"
       dangerouslySetInnerHTML={{ __html: art }}

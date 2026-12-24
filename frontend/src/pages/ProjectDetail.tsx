@@ -8,8 +8,10 @@ import Footer from '../components/Footer'
 import Markdown from '../components/Markdown'
 import { assetUrl } from '../services/assets'
 import { ErrorState, Loading } from '../components/State'
+import { useLang } from '../i18n/LangContext'
 
 export default function ProjectDetail() {
+  const { t } = useLang()
   const { slug = '' } = useParams()
   const { data: p, error, loading, retry } = useApi(() => api.project(slug), [slug])
 
@@ -23,9 +25,9 @@ export default function ProjectDetail() {
     <>
       <Navbar />
       <main className="mx-auto max-w-4xl px-5 pb-24 pt-32">
-        <Link to="/#projects" className="inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><ArrowLeft size={14} />All projects</Link>
+        <Link to="/#projects" className="inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><ArrowLeft size={14} />{t('project.all')}</Link>
         {loading && <Loading />}
-        {error && <ErrorState message={error === 'not found' ? 'Project not found.' : error} onRetry={retry} />}
+        {error && <ErrorState message={error === 'not found' ? t('project.notFound') : error} onRetry={retry} />}
         {p && (
           <article className="mt-10">
             <p className="font-mono text-xs uppercase tracking-wider text-ink">{p.category}</p>
@@ -39,7 +41,7 @@ export default function ProjectDetail() {
             {(p.githubUrl || p.liveUrl) && (
               <div className="mt-10 flex flex-wrap gap-3">
                 {p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className={btn}>GitHub<ArrowUpRight size={14} /></a>}
-                {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className={btn}>Live demo<ArrowUpRight size={14} /></a>}
+                {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className={btn}>{t('project.live')}<ArrowUpRight size={14} /></a>}
               </div>
             )}
           </article>

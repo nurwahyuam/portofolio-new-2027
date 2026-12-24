@@ -6,17 +6,19 @@ import Home from './pages/Home'
 import ProjectDetail from './pages/ProjectDetail'
 import Navbar from './components/Navbar'
 import ScrollProgress from './components/ScrollProgress'
+import { useLang } from './i18n/LangContext'
 import Admin from './pages/Admin'
 import AdminLogin from './pages/AdminLogin'
 import Blog from './pages/Blog'
 import BlogPost from './pages/BlogPost'
 
 function NotFound() {
+  const { t } = useLang()
   return (
     <>
       <Navbar />
       <main className="grid min-h-screen place-items-center text-center">
-        <div><p className="font-display text-6xl font-extrabold">404</p><Link to="/" className="mt-4 inline-block text-sm text-muted hover:text-fg">Back to home</Link></div>
+        <div><p className="font-display text-6xl font-extrabold">404</p><Link to="/" className="mt-4 inline-block text-sm text-muted hover:text-fg">{t('notfound.back')}</Link></div>
       </main>
     </>
   )

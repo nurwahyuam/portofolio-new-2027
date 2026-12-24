@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { LoaderCircle, X } from 'lucide-react'
 import Recaptcha from './Recaptcha'
+import { useLang } from '../i18n/LangContext'
 
 // Small modal that shows the reCAPTCHA checkbox only after the visitor presses "Kirim pesan".
 // onToken fires once the checkbox is solved; the parent then sends the message and closes the dialog.
@@ -10,6 +11,7 @@ export default function CaptchaDialog({ open, siteKey, busy, onToken, onClose }:
   open: boolean; siteKey: string; busy: boolean; onToken: (token: string) => void; onClose: () => void
 }) {
   const reduce = useReducedMotion()
+  const { t } = useLang()
   const closeBtn = useRef<HTMLButtonElement>(null)
   const closeFn = useRef(onClose)
   useEffect(() => { closeFn.current = onClose }, [onClose])
@@ -36,16 +38,16 @@ export default function CaptchaDialog({ open, siteKey, busy, onToken, onClose }:
             className="w-full max-w-sm rounded-3xl border border-line bg-card p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 id="captcha-title" className="font-display text-xl font-extrabold tracking-tight">Satu langkah lagi</h3>
-                <p className="mt-1 text-sm text-muted">Verifikasi dulu bahwa Anda bukan robot. Pesan akan terkirim otomatis setelahnya.</p>
+                <h3 id="captcha-title" className="font-display text-xl font-extrabold tracking-tight">{t('captcha.title')}</h3>
+                <p className="mt-1 text-sm text-muted">{t('captcha.body')}</p>
               </div>
-              <button ref={closeBtn} aria-label="Tutup" disabled={busy} onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:text-fg disabled:opacity-40">
+              <button ref={closeBtn} aria-label={t('captcha.close')} disabled={busy} onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:text-fg disabled:opacity-40">
                 <X size={16} />
               </button>
             </div>
             <div className="mt-5 flex min-h-19.5 justify-center">
               {busy
-                ? <p role="status" className="flex items-center gap-2 self-center text-sm text-muted"><LoaderCircle size={16} className="animate-spin" />Mengirim pesan…</p>
+                ? <p role="status" className="flex items-center gap-2 self-center text-sm text-muted"><LoaderCircle size={16} className="animate-spin" />{t('captcha.sending')}</p>
                 : <Recaptcha siteKey={siteKey} resetKey={0} onToken={(t) => { if (t) onToken(t) }} />}
             </div>
           </motion.div>

@@ -3,15 +3,17 @@ import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import type { Experience as Exp } from '../types'
 import Reveal from '../components/Reveal'
 import Section from '../components/Section'
+import { useLang } from '../i18n/LangContext'
 
 export default function Experience({ items }: { items: Exp[] }) {
   const ref = useRef<HTMLOListElement>(null)
   const reduce = useReducedMotion()
+  const { t } = useLang()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80%', 'end 60%'] })
   const scaleY = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 })
 
   return (
-    <Section id="experience" index="04" title="Experience">
+    <Section id="experience" index="04" title={t('nav.experience')}>
       <ol ref={ref} className="relative">
         <span aria-hidden="true" className="absolute bottom-0 left-0 top-0 w-px bg-line" />
         <motion.span aria-hidden="true" style={{ scaleY: reduce ? 1 : scaleY }} className="absolute bottom-0 left-0 top-0 w-px origin-top bg-ink" />
