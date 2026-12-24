@@ -14,6 +14,7 @@ Website portfolio full-stack dengan frontend dan backend terpisah, lengkap denga
 - **Blog developer:** artikel Markdown dengan tag, status draft/terbit, dan blok kode.
 - **Halaman admin:** kelola seluruh konten, blog, dan pesan masuk (login JWT).
 - **Statistik pengunjung:** tanpa cookie dan tanpa menyimpan IP, dilihat di halaman admin.
+- **Dua bahasa:** seluruh antarmuka situs publik tersedia dalam bahasa Inggris (bawaan) dan Indonesia, dengan tombol **EN | ID** di navbar. Pilihan disimpan di browser pengunjung. Isi konten dari database (judul, deskripsi proyek, artikel) tampil apa adanya sesuai yang Anda tulis. Panel admin tetap berbahasa Indonesia.
 - **Contact modern:** form kontak, tombol WhatsApp (tambahkan sosial media `WhatsApp` dengan URL `https://wa.me/62...` di admin), asisten chat berbasis aturan yang menjawab dari isi portfolio, dan notifikasi email untuk pesan baru.
 
 ## Prasyarat

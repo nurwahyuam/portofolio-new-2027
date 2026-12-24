@@ -5,7 +5,8 @@ import '@fontsource-variable/manrope'
 import '@fontsource-variable/geist'
 import './index.css'
 import App from './App'
+import { LangProvider } from './i18n/LangContext'
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>,
+  <StrictMode><BrowserRouter><LangProvider><App /></LangProvider></BrowserRouter></StrictMode>,
 )

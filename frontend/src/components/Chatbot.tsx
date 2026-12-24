@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, MessageCircle, Send, X } from 'lucide-react'
+import { useLang } from '../i18n/LangContext'
 import { CHIPS, reply, welcome, type Action, type BotData, type Lang, type Reply } from '../services/chatbot'
 
 interface Msg { id: number; from: 'bot' | 'user'; text: string; actions?: Action[] }
@@ -17,7 +18,9 @@ export default function Chatbot({ data }: { data: BotData }) {
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [pending, setPending] = useState(0)
   const [draft, setDraft] = useState('')
-  const [lang, setLang] = useState<Lang>(() => (navigator.language?.toLowerCase().startsWith('id') ? 'id' : 'en'))
+  const { lang: siteLang, t } = useLang()
+  const [lang, setLang] = useState<Lang>(siteLang)
+  useEffect(() => { setLang(siteLang) }, [siteLang]) // answer in the site language unless the visitor writes in the other one
   const nextId = useRef(1)
   const timers = useRef<number[]>([])
   const endRef = useRef<HTMLDivElement>(null)
@@ -63,17 +66,17 @@ export default function Chatbot({ data }: { data: BotData }) {
     <div className="fixed bottom-5 right-5 z-55">
       <AnimatePresence>
         {open && (
-          <motion.div role="dialog" aria-label={`Asisten ${first}`} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}
+          <motion.div role="dialog" aria-label={t('chat.title', { name: first })} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}
             initial={reduce ? false : { opacity: 0, scale: 0.92, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="absolute bottom-18 right-0 flex h-[min(34rem,calc(100dvh-8rem))] w-[min(23rem,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-line bg-bg shadow-2xl">
             <div className="flex items-center gap-3 border-b border-line bg-card px-5 py-4">
               <span className="grid size-10 place-items-center rounded-full bg-accent font-display text-sm font-extrabold text-black">{initials}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display font-bold">Asisten {first}</p>
-                <p className="flex items-center gap-1.5 text-xs text-muted"><span className="size-1.5 rounded-full bg-ink" />Asisten virtual</p>
+                <p className="truncate font-display font-bold">{t('chat.title', { name: first })}</p>
+                <p className="flex items-center gap-1.5 text-xs text-muted"><span className="size-1.5 rounded-full bg-ink" />{t('chat.subtitle')}</p>
               </div>
-              <button aria-label="Tutup" onClick={() => setOpen(false)} className="grid size-8 place-items-center rounded-full text-muted transition-colors hover:text-fg"><X size={16} /></button>
+              <button aria-label={t('chat.close')} onClick={() => setOpen(false)} className="grid size-8 place-items-center rounded-full text-muted transition-colors hover:text-fg"><X size={16} /></button>
             </div>
 
             <div role="log" aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
@@ -91,7 +94,7 @@ export default function Chatbot({ data }: { data: BotData }) {
                 </motion.div>
               ))}
               {typing && (
-                <div className="flex w-fit items-center gap-1 rounded-2xl rounded-bl-md border border-line bg-card px-4 py-3" aria-label="Mengetik">
+                <div className="flex w-fit items-center gap-1 rounded-2xl rounded-bl-md border border-line bg-card px-4 py-3" aria-label={t('chat.typing')}>
                   {[0, 1, 2].map((i) => <motion.span key={i} className="size-1.5 rounded-full bg-muted" animate={reduce ? undefined : { y: [0, -4, 0] }} transition={{ duration: 0.7, repeat: Infinity, delay: i * 0.15 }} />)}
                 </div>
               )}
@@ -104,11 +107,11 @@ export default function Chatbot({ data }: { data: BotData }) {
             </div>
 
             <form onSubmit={submit} className="flex gap-2 border-t border-line p-3">
-              <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={200} aria-label={lang === 'id' ? 'Tulis pertanyaan' : 'Type a question'}
-                placeholder={lang === 'id' ? 'Tulis pertanyaan…' : 'Type a question…'} className="flex-1 rounded-full border border-line bg-card px-4 py-2 text-sm outline-none focus:border-fg" />
-              <button type="submit" disabled={!draft.trim()} aria-label="Kirim" className="grid size-10 place-items-center rounded-full bg-accent text-black transition-opacity disabled:opacity-40"><Send size={16} /></button>
+              <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={200} aria-label={t('chat.placeholder')}
+                placeholder={t('chat.placeholder')} className="flex-1 rounded-full border border-line bg-card px-4 py-2 text-sm outline-none focus:border-fg" />
+              <button type="submit" disabled={!draft.trim()} aria-label={t('chat.send')} className="grid size-10 place-items-center rounded-full bg-accent text-black transition-opacity disabled:opacity-40"><Send size={16} /></button>
             </form>
-            <p className="pb-2 text-center text-[11px] text-muted">{lang === 'id' ? 'Jawaban otomatis dari isi portfolio ini' : 'Automated answers from this portfolio\'s content'}</p>
+            <p className="pb-2 text-center text-[11px] text-muted">{t('chat.disclaimer')}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -117,12 +120,12 @@ export default function Chatbot({ data }: { data: BotData }) {
         {hint && !open && (
           <motion.button initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} onClick={() => setOpen(true)}
             className="absolute bottom-16 right-0 w-max max-w-[16rem] rounded-2xl rounded-br-md border border-line bg-card px-4 py-2.5 text-left text-sm shadow-lg">
-            Tanya apa saja soal portfolio ini
+            {t('chat.hint')}
           </motion.button>
         )}
       </AnimatePresence>
 
-      <button aria-label={open ? 'Tutup chat' : 'Buka chat'} aria-expanded={open} onClick={() => setOpen((o) => !o)}
+      <button aria-label={open ? t('chat.closeChat') : t('chat.open')} aria-expanded={open} onClick={() => setOpen((o) => !o)}
         className="relative isolate grid size-14 place-items-center rounded-full bg-accent text-black shadow-lg transition-transform hover:scale-105 active:scale-95">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span key={open ? 'x' : 'm'} initial={{ rotate: -80, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 80, opacity: 0 }} transition={{ duration: 0.15 }}>

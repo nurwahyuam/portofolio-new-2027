@@ -29,19 +29,19 @@ export default function Home() {
   }, [data, hash, key])
 
   if (loading) return <><Navbar /><Loading /></>
-  if (error || !data) return <><Navbar /><ErrorState message={error ?? 'No data'} onRetry={retry} /></>
+  if (error || !data) return <><Navbar /><ErrorState message={error ?? ''} onRetry={retry} /></>
 
   const [profile, projects, skills, experiences] = data
   const marquee = [...new Set(skills.map((s) => s.name))].slice(0, 14)
   const hasAbout = !!(profile.about || profile.summary || profile.educationInstitution)
   const nav: NavItem[] = [
-    hasAbout && { id: 'about', label: 'About' },
-    projects.length > 0 && { id: 'projects', label: 'Projects' },
-    skills.length > 0 && { id: 'skills', label: 'Skills' },
-    experiences.length > 0 && { id: 'experience', label: 'Experience' },
-    gh.data && { id: 'github', label: 'GitHub' },
-    (blog.data?.length ?? 0) > 0 && { id: 'blog', label: 'Blog' },
-    { id: 'contact', label: 'Contact' },
+    hasAbout && { id: 'about' },
+    projects.length > 0 && { id: 'projects' },
+    skills.length > 0 && { id: 'skills' },
+    experiences.length > 0 && { id: 'experience' },
+    gh.data && { id: 'github' },
+    (blog.data?.length ?? 0) > 0 && { id: 'blog' },
+    { id: 'contact' },
   ].filter(Boolean) as NavItem[]
 
   return (

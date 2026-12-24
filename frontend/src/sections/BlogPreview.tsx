@@ -4,10 +4,12 @@ import { fmtDate, type Post } from '../services/blog'
 import Reveal from '../components/Reveal'
 import Section from '../components/Section'
 import { assetUrl } from '../services/assets'
+import { useLang } from '../i18n/LangContext'
 
 export default function BlogPreview({ posts }: { posts: Post[] }) {
+  const { t } = useLang()
   return (
-    <Section id="blog" index="06" title="Blog">
+    <Section id="blog" index="06" title={t('nav.blog')}>
       <div className="grid gap-5 md:grid-cols-3">
         {posts.slice(0, 3).map((p, i) => (
           <Reveal key={p.slug} delay={i * 0.06}>
@@ -26,7 +28,7 @@ export default function BlogPreview({ posts }: { posts: Post[] }) {
           </Reveal>
         ))}
       </div>
-      <Link to="/blog" className="mt-8 inline-flex items-center gap-1 text-sm font-semibold hover:text-ink">All posts<ArrowUpRight size={14} /></Link>
+      <Link to="/blog" className="mt-8 inline-flex items-center gap-1 text-sm font-semibold hover:text-ink">{t('blog.allPosts')}<ArrowUpRight size={14} /></Link>
     </Section>
   )
 }

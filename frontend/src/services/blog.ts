@@ -1,3 +1,6 @@
+import { ApiError, NETWORK_ERROR } from './errors'
+import { currentLang, localeOf } from '../i18n/LangContext'
+
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api/v1'
 
 export interface Post {
@@ -7,12 +10,13 @@ export interface Post {
 
 async function get<T>(path: string): Promise<T> {
   let res: Response
-  try { res = await fetch(BASE + path) } catch { throw new Error('Cannot reach the server. Make sure the backend is running.') }
+  try { res = await fetch(BASE + path) } catch { throw new ApiError(NETWORK_ERROR, 'network') }
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(json.error ?? `Request failed (${res.status})`)
+  if (!res.ok) throw new ApiError(json.error ?? `Request failed (${res.status})`, json.code)
   return json.data as T
 }
 
 export const fetchPosts = () => get<Post[]>('/posts')
 export const fetchPost = (slug: string) => get<Post>(`/posts/${encodeURIComponent(slug)}`)
-export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' })
+// Uses the active site language, so callers re-render with the language switch (they call useLang).
+export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(localeOf(currentLang()), { year: 'numeric', month: 'short', day: 'numeric' })

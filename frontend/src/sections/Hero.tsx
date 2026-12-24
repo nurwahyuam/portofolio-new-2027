@@ -6,9 +6,11 @@ import type { Profile } from '../types'
 import Reveal from '../components/Reveal'
 import HeroIllustration from '../components/HeroIllustration'
 import { assetUrl } from '../services/assets'
+import { useLang } from '../i18n/LangContext'
 
 export default function Hero({ p }: { p: Profile }) {
   const reduce = useReducedMotion()
+  const { t } = useLang()
   const ref = useRef<HTMLElement>(null)
   const mx = useMotionValue(-1000)
   const my = useMotionValue(-1000)
@@ -44,8 +46,8 @@ export default function Hero({ p }: { p: Profile }) {
             <p className="mt-6 text-lg font-medium">{p.fullName}</p>
             {p.summary && <p className="mt-3 max-w-xl text-muted">{p.summary}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/#projects" className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-black transition-transform hover:-translate-y-0.5 active:scale-95">View Projects</Link>
-              <Link to="/#contact" className="rounded-full border border-line px-6 py-3 text-sm font-semibold transition-[border-color,transform] hover:border-fg active:scale-95">Contact</Link>
+              <Link to="/#projects" className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-black transition-transform hover:-translate-y-0.5 active:scale-95">{t('hero.viewProjects')}</Link>
+              <Link to="/#contact" className="rounded-full border border-line px-6 py-3 text-sm font-semibold transition-[border-color,transform] hover:border-fg active:scale-95">{t('nav.contact')}</Link>
             </div>
             {(p.socialLinks.length > 0 || p.email) && (
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
