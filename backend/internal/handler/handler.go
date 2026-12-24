@@ -50,7 +50,7 @@ func (h *Handler) Contact(c *gin.Context) {
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16<<10)
 	var r contactReq
 	if err := c.ShouldBindJSON(&r); err != nil {
-		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "Data tidak valid: periksa panjang nama, email, dan pesan."})
+		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "Invalid data: check the length of your name, email, and message.", "code": "invalid_input"})
 		return
 	}
 	if r.Website != "" { // bot: pretend success
@@ -59,11 +59,11 @@ func (h *Handler) Contact(c *gin.Context) {
 	}
 	if err := h.svc.VerifyCaptcha(r.Captcha, c.ClientIP()); err != nil {
 		if errors.Is(err, service.ErrCaptchaFailed) {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Verifikasi captcha gagal. Centang kotak “Saya bukan robot” lalu coba lagi."})
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Captcha verification failed. Tick “I’m not a robot” and try again.", "code": "captcha_failed"})
 			return
 		}
 		slog.Warn("captcha verification unavailable", "err", err)
-		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Layanan verifikasi sedang tidak tersedia. Coba lagi nanti."})
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "The verification service is unavailable. Please try again later.", "code": "captcha_unavailable"})
 		return
 	}
 	if err := h.svc.SubmitContact(r.Name, r.Email, r.Message, c.ClientIP()); err != nil {
