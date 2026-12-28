@@ -36,6 +36,6 @@ func (s *Service) SubmitContact(name, email, msg, ip string) error {
 	if err := s.repo.SaveMessage(m); err != nil {
 		return err
 	}
-	go s.notifyContact(*m)
+	s.notifyContact(*m)
 	return nil
 }
