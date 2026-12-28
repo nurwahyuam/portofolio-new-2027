@@ -1,17 +1,16 @@
 package handler
 
 import (
-	"crypto/rand"
-	"encoding/hex"
+	"errors"
 	"io"
 	"net/http"
-	"os"
-	"path/filepath"
 
+	"github.com/cloudinary/cloudinary-go/v2"
+	"github.com/cloudinary/cloudinary-go/v2/api/uploader"
 	"github.com/gin-gonic/gin"
 )
 
-const maxUpload = 5 << 20 // 5 MB
+const maxUpload = 4 << 20 // 4 MB, di bawah batas body Vercel
 
 // The type is detected from the file content (never from the client-supplied name or header).
 // SVG is intentionally not allowed because it can carry scripts.
@@ -22,7 +21,7 @@ func (a *Admin) registerUploads(p *gin.RouterGroup) {
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxUpload+(1<<20))
 		fh, err := c.FormFile("file")
 		if err != nil || fh.Size > maxUpload {
-			c.JSON(422, gin.H{"error": "File tidak ditemukan atau lebih dari 5 MB"})
+			c.JSON(422, gin.H{"error": "File tidak ditemukan atau lebih dari 4 MB"})
 			return
 		}
 		src, err := fh.Open()
@@ -34,7 +33,7 @@ func (a *Admin) registerUploads(p *gin.RouterGroup) {
 
 		head := make([]byte, 512)
 		n, _ := src.Read(head)
-		ext, ok := imageExt[http.DetectContentType(head[:n])]
+		_, ok := imageExt[http.DetectContentType(head[:n])]
 		if !ok {
 			c.JSON(422, gin.H{"error": "Format harus JPG, PNG, GIF, atau WebP"})
 			return
@@ -44,28 +43,19 @@ func (a *Admin) registerUploads(p *gin.RouterGroup) {
 			return
 		}
 
-		raw := make([]byte, 16)
-		if _, err := rand.Read(raw); err != nil {
-			fail(c, err)
-			return
-		}
-		name := hex.EncodeToString(raw) + ext // random name: no path traversal, no collisions
-		path := filepath.Join(a.cfg.UploadDir, name)
-		dst, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+		cld, err := cloudinary.New() // membaca CLOUDINARY_URL
 		if err != nil {
 			fail(c, err)
 			return
 		}
-		if _, err := io.Copy(dst, src); err != nil {
-			dst.Close()
-			os.Remove(path)
+		res, err := cld.Upload.Upload(c.Request.Context(), src, uploader.UploadParams{Folder: "portfolio"})
+		if err == nil && res.SecureURL == "" {
+			err = errors.New("cloudinary: " + res.Error.Message)
+		}
+		if err != nil {
 			fail(c, err)
 			return
 		}
-		if err := dst.Close(); err != nil {
-			fail(c, err)
-			return
-		}
-		c.JSON(200, gin.H{"data": gin.H{"url": "/uploads/" + name, "name": name}})
+		c.JSON(200, gin.H{"data": gin.H{"url": res.SecureURL, "name": res.PublicID}})
 	})
 }

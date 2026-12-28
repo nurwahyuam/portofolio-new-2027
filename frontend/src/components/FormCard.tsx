@@ -48,7 +48,7 @@ export default function FormCard({ heading, subtitle, badge, fields, initial, de
     el.onchange = async () => {
       const file = el.files?.[0]
       if (!file) return
-      if (file.size > 5 * 1024 * 1024) { setSt({ t: 'err', m: 'Ukuran gambar maksimal 5 MB' }); return }
+      if (file.size > 4 * 1024 * 1024) { setSt({ t: 'err', m: 'Ukuran gambar maksimal 4 MB' }); return }
       setUploading(f.key)
       setSt({ t: 'idle' })
       try {
